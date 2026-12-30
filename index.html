@@ -2587,15 +2587,26 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function calcLegH2H(leg) {
+  function calcRoadMealsHrs(towHrs) {
+    if (towHrs < 2.5) return 0;      // Short hop (<~130 mi): eat at camp
+    if (towHrs < 4.5) return 0.5;    // Half-day hop: 30m lunch/snack break
+    if (towHrs < 7.0) return 0.85;   // Standard travel day: ~50m sit-down lunch
+    return 1.35;                     // Long haul (390+ mi): lunch + dinner/break
+  }
+
+  function calcLegH2H(leg, prevNights) {
     const isHomeReturn = leg.nights === 0 || leg.to === 'home';
+    const destStop = Data.getAnyStop(leg.to);
+    const isDryDest = destStop && destStop.hookups === 'Dry';
     const towHrs = leg.carHrs * Config.H2H.towMultiplier;
     const fuelStops = Math.floor(leg.miles / Config.H2H.fuelIntervalMiles);
     const fuelHrs = fuelStops * Config.H2H.fuelHoursPerStop;
-    const teardownHrs = Config.H2H.teardownHours;
-    const setupHrs = isHomeReturn ? 0 : Config.H2H.setupHours;
+    // Teardown scales by prior stay: 35m quick 1n overnight vs 50m multi-night camp
+    const teardownHrs = prevNights === 1 ? (35 / 60) : Config.H2H.teardownHours;
+    // Setup scales by destination: 0m at home, 40m for 1n transit or Dry camp, 60m multi-night hookups
+    const setupHrs = isHomeReturn ? 0 : ((leg.nights === 1 || isDryDest) ? (40 / 60) : Config.H2H.setupHours);
     const dumpHrs = leg.needsDump ? Config.H2H.dumpFillHours : 0;
-    const mealsHrs = Config.H2H.roadMealsHours;
+    const mealsHrs = calcRoadMealsHrs(towHrs);
     const delayHrs = leg.delayHrs || 0;
     const totalH2H = towHrs + fuelHrs + teardownHrs + setupHrs + dumpHrs + mealsHrs + delayHrs;
     const alert = totalH2H >= Config.H2H.redThreshold ? 'RED'
@@ -2804,14 +2815,17 @@
 
   function evaluateRoute(route) {
     let prevId = 'home';
+    let prevNights = 2;
     const legsWithH2H = route.legs.map((leg, idx) => {
       const fromId = prevId;
+      const pn = prevNights;
       prevId = leg.to;
+      prevNights = leg.nights;
       return {
         index: idx + 1,
         from: fromId,
         ...leg,
-        h2h: calcLegH2H(leg)
+        h2h: calcLegH2H(leg, pn)
       };
     });
     const totalNights = route.legs.reduce((s, l) => s + l.nights, 0);
@@ -3681,7 +3695,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Hitch-to-Hitch (H2H) Towing Effort Comparison ${tip('Leg H2H = 1.18x car hrs + fuel (20m per 175 mi) + 50m teardown + 60m setup (0m on final return leg home) + 35m dump/fill if needed + 1.5h road meals + border/traffic delays. >=13.5h RED, >=11.0h YEL.')}</h2>
+              <h2 class="card-title">Hitch-to-Hitch (H2H) Towing Effort Comparison ${tip('Leg H2H = 1.18x car hrs + fuel (20m per 175 mi) + Teardown (35m after 1n / 50m after 2+n) + Setup (0m home / 40m for 1n or Dry / 60m multi-night hookups) + 35m dump if needed + Drive-Scaled Meals (0m <2.5h, 30m 2.5–4.5h, 50m 4.5–7h, 80m 7+h) + delays. >=13.5h RED, >=11.0h YEL.')}</h2>
               <div class="card-subtitle">Sorted from easiest driving score to hardest. Click any route to inspect its leg-by-leg H2H timeline.</div>
             </div>
           </div>
