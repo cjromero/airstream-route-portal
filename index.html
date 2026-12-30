@@ -872,6 +872,253 @@
     white-space: nowrap;
   }
 
+  /* Vertical Subway Mode (auto on <=768px portrait screens, or toggled via .subway-vertical) */
+  .subway-vertical .focused-subway-box .subway-track,
+  .subway-vertical .subway-row .subway-track {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 8px 4px 8px 38px;
+    overflow-x: visible;
+    min-height: 0;
+  }
+  .subway-vertical .focused-subway-box .subway-line,
+  .subway-vertical .subway-row .subway-line {
+    left: 16px;
+    right: auto;
+    top: 16px;
+    bottom: 16px;
+    width: 4px;
+    height: auto;
+    transform: none;
+  }
+  .subway-vertical .focused-subway-box .subway-node,
+  .subway-vertical .subway-row .subway-node {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: none;
+    padding: 8px 11px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+  .subway-vertical .focused-subway-box .subway-node::before,
+  .subway-vertical .subway-row .subway-node::before {
+    content: '';
+    position: absolute;
+    left: -27px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--rail-color, var(--forest));
+    box-shadow: 0 0 0 2px #fff;
+    z-index: 3;
+  }
+  .subway-vertical .focused-subway-box .subway-node.anchor-node::before,
+  .subway-vertical .subway-row .subway-node.anchor-node::before {
+    width: 14px;
+    height: 14px;
+    left: -28px;
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .subway-vertical .focused-subway-box .subway-node.anchor-node,
+  .subway-vertical .subway-row .subway-node.anchor-node {
+    width: auto;
+    align-self: flex-start;
+    padding: 5px 12px;
+    font-size: 0.76rem;
+    letter-spacing: 0.01em;
+  }
+  .subway-vertical .focused-subway-box .subway-node-label,
+  .subway-vertical .subway-row .subway-node-label {
+    max-width: none;
+    white-space: normal;
+    font-size: 0.84rem;
+    line-height: 1.25;
+  }
+  .subway-vertical .focused-subway-box .subway-node-meta,
+  .subway-vertical .subway-row .subway-node-meta {
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+  .subway-vertical .focused-subway-box .hop-pill {
+    position: relative;
+    align-self: flex-start;
+    margin: 0;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .subway-vertical .focused-subway-box .hop-pill::before {
+    content: '';
+    position: absolute;
+    left: -21px;
+    top: 50%;
+    width: 18px;
+    height: 2px;
+    background: var(--border-strong);
+    transform: translateY(-50%);
+  }
+  .subway-vertical .subway-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .subway-vertical .subway-row .subway-node {
+    padding: 6px 10px;
+  }
+  .subway-vertical .subway-row .subway-node-label {
+    font-size: 0.78rem;
+  }
+  .focused-subway-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .focused-subway-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .focused-subway-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 768px) {
+    .focused-subway-box:not(.subway-force-horizontal) .subway-track,
+    .subway-row:not(.subway-force-horizontal) .subway-track {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 8px 4px 8px 36px;
+      overflow-x: visible;
+      min-height: 0;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .subway-line,
+    .subway-row:not(.subway-force-horizontal) .subway-line {
+      left: 15px;
+      right: auto;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      height: auto;
+      transform: none;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .subway-node,
+    .subway-row:not(.subway-force-horizontal) .subway-node {
+      position: relative;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: none;
+      padding: 8px 10px;
+      gap: 8px;
+      border-radius: 10px;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .subway-node::before,
+    .subway-row:not(.subway-force-horizontal) .subway-node::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--rail-color, var(--forest));
+      box-shadow: 0 0 0 2px #fff;
+      z-index: 3;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .subway-node.anchor-node::before,
+    .subway-row:not(.subway-force-horizontal) .subway-node.anchor-node::before {
+      width: 14px;
+      height: 14px;
+      left: -27px;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .subway-node.anchor-node,
+    .subway-row:not(.subway-force-horizontal) .subway-node.anchor-node {
+      width: auto;
+      align-self: flex-start;
+      padding: 5px 11px;
+      font-size: 0.74rem;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .subway-node-label,
+    .subway-row:not(.subway-force-horizontal) .subway-node-label {
+      max-width: none;
+      white-space: normal;
+      font-size: 0.82rem;
+      line-height: 1.25;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .subway-node-meta,
+    .subway-row:not(.subway-force-horizontal) .subway-node-meta {
+      font-size: 0.73rem;
+      flex-shrink: 0;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .hop-pill {
+      position: relative;
+      align-self: flex-start;
+      margin: 0;
+      font-size: 0.72rem;
+      padding: 3px 9px;
+    }
+    .focused-subway-box:not(.subway-force-horizontal) .hop-pill::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 50%;
+      width: 17px;
+      height: 2px;
+      background: var(--border-strong);
+      transform: translateY(-50%);
+    }
+    .subway-row:not(.subway-force-horizontal) {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 11px;
+    }
+    .subway-row:not(.subway-force-horizontal) .subway-node {
+      padding: 6px 9px;
+    }
+    .subway-row-stats {
+      text-align: left !important;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .subway-row-stats .flex-wrap {
+      justify-content: flex-start !important;
+      margin-top: 0 !important;
+    }
+    .focused-subway-hdr { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .focused-subway-metrics { width: 100%; }
+    .focused-subway-footer { flex-direction: column; align-items: flex-start; }
+  }
+
   .photo-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1199,38 +1446,8 @@
     }
     .legend-item { flex-shrink: 0; padding: 5px 10px; }
 
-    /* Vertical Metro Line for Focused Subway Map on Mobile! */
-    .focused-subway-box { padding: 11px 11px; }
-    .focused-subway-box .subway-track {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 6px 4px 6px 18px;
-      overflow-x: visible;
-    }
-    .focused-subway-box .subway-line {
-      left: 24px;
-      right: auto;
-      top: 14px;
-      bottom: 14px;
-      width: 4px;
-      height: auto;
-      transform: none;
-    }
-    .focused-subway-box .subway-node {
-      flex-direction: row;
-      justify-content: space-between;
-      width: 100%;
-      max-width: none;
-      padding: 6px 10px;
-      gap: 8px;
-    }
-    .focused-subway-box .subway-node-label { max-width: none; font-size: 0.8rem; }
-    .focused-subway-box .hop-pill {
-      margin-left: 16px;
-      font-size: 0.72rem;
-      padding: 3px 9px;
-    }
+    /* Vertical Metro Line for Focused Subway Map on Mobile (handled cleanly by <=768px rail rules above) */
+    .focused-subway-box { padding: 12px 11px; }
 
     /* Swipeable Corridor Pill Strip & Stop Strip */
     .corridor-pill-bar,
@@ -1239,18 +1456,13 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       padding: 8px 10px;
+      gap: 7px;
     }
     .corridor-num-pill,
-    .stop-chip { flex-shrink: 0; padding: 7px 11px; }
+    .stop-chip { flex-shrink: 0; padding: 8px 12px; min-height: 38px; }
 
     /* Stacked Subway Compare Rows */
-    .subway-row { padding: 10px; }
-    .subway-row .subway-track {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      gap: 6px;
-      justify-content: flex-start;
-    }
+    .subway-row { padding: 11px; }
 
     /* Touch-friendly Filmstrips, Photo Cards & Tables */
     .filmstrip-track { -webkit-overflow-scrolling: touch; gap: 7px; }
@@ -1391,7 +1603,12 @@
       R8: '#5a6b2c',
       R9: '#1b6ca8',
       R10: '#d95d39',
-      R11: '#2e8b57'
+      R11: '#2e8b57',
+      R12: '#7b4f9d',
+      R13: '#2a7f62',
+      R14: '#c96b27',
+      R15: '#3969a8',
+      R16: '#a63a50'
     },
     TILES: {
       google: {
@@ -1839,6 +2056,24 @@
       cgName: "Blackwell Island RV / Farragut State Park", naturalness: 82, hookups: 'Full', electric: true,
       bookingEase: 58, bookingRisk: 'Moderate', bookingWindow: '9 months rolling (ID SP / Direct)',
       rigNotes: "Easy I-90 big-rig full-hookup access on Lake Coeur d'Alene (or giant forested W&E loops at Farragut SP 30 min north)."
+    },
+    craters_moon: {
+      id: 'craters_moon', name: 'Craters of the Moon NM', short: 'Craters of Moon', state: 'ID',
+      lat: 43.4616, lng: -113.5625, category: 'Mega-Geology',
+      uniqueness: 95, scenery: 88, family: 90,
+      whySpecial: 'Walk through pitch-black underground lava tubes (Indian Tunnel), climb volcanic cinder cones & explore surreal Apollo-astronaut basalt fields.',
+      cgName: 'Lava Flow Campground (NPS)', naturalness: 93, hookups: 'Dry', electric: false,
+      bookingEase: 76, bookingRisk: 'Low', bookingWindow: 'First-come / seasonal (NPS)',
+      rigNotes: 'Paved sites tucked directly into volcanic lava flows; select 35\'–42\' pull-throughs (no hookups; dump/water on-site).'
+    },
+    dinosaur_nm: {
+      id: 'dinosaur_nm', name: 'Dinosaur National Monument', short: 'Dinosaur NM', state: 'UT',
+      lat: 40.4404, lng: -109.3016, category: 'Dinos/Town',
+      uniqueness: 96, scenery: 92, family: 97,
+      whySpecial: 'Touch 1,500 real Jurassic dinosaur fossils embedded in a tilted cliff face at Quarry Exhibit Hall + Fremont petroglyphs & Green River rafting.',
+      cgName: 'Green River Campground (NPS)', naturalness: 91, hookups: 'Dry', electric: false,
+      bookingEase: 64, bookingRisk: 'Moderate', bookingWindow: '6 months rolling (Recreation.gov)',
+      rigNotes: 'Shaded cottonwood riverfront loops 10 min from Quarry Visitor Center; level 40\'+ pads (dry camp, dump near Split Mountain).'
     }
   };
 
@@ -2064,6 +2299,16 @@
       { name: 'Farragut State Park (Lake Pend Oreille)', lat: 47.9685, lng: -116.5642, naturalness: 92, hookups: 'W&E', electric: true, bookingEase: 62, bookingRisk: 'Moderate', bookingWindow: '9 months (ID SP)', rigNotes: "Huge pine-forested state park 28 min north; effortless 47' combined access." },
       { name: "Coeur d'Alene RV Resort (Post Falls)", lat: 47.7025, lng: -116.8465, naturalness: 62, hookups: 'Full', electric: true, bookingEase: 74, bookingRisk: 'Low', bookingWindow: '12 months (Direct)', rigNotes: 'Modern 50A pull-throughs 8 min west right off I-90.' },
       { name: 'Heyburn State Park (Chatcolet)', lat: 47.3625, lng: -116.7742, naturalness: 88, hookups: 'W&E', electric: true, bookingEase: 68, bookingRisk: 'Moderate', bookingWindow: '9 months (ID SP)', rigNotes: "Direct access to Trail of the Coeur d'Alenes paved bike trail 30 min south." }
+    ],
+    craters_moon: [
+      { name: 'Arco / Craters of the Moon KOA', lat: 43.6366, lng: -113.2974, naturalness: 62, hookups: 'Full', electric: true, bookingEase: 84, bookingRisk: 'Low', bookingWindow: '12 months (KOA)', rigNotes: 'Easy 50A full-hookup pull-throughs 20 min east in Arco.' },
+      { name: 'Mackay Reservoir Recreation Area (BLM)', lat: 43.9512, lng: -113.6695, naturalness: 88, hookups: 'Dry', electric: false, bookingEase: 80, bookingRisk: 'Low', bookingWindow: 'First-come (BLM)', rigNotes: 'Wide Lost River Valley lakefront views below Mt. Borah 35 min north.' },
+      { name: 'Mountain View RV Park (Arco)', lat: 43.6335, lng: -113.3018, naturalness: 58, hookups: 'Full', electric: true, bookingEase: 86, bookingRisk: 'Low', bookingWindow: '12 months (Direct)', rigNotes: 'Simple full-hookup big-rig stopover near Atomic City & visitor center.' }
+    ],
+    dinosaur_nm: [
+      { name: 'Steinaker State Park (Vernal)', lat: 40.5178, lng: -109.5322, naturalness: 82, hookups: 'Full', electric: true, bookingEase: 70, bookingRisk: 'Moderate', bookingWindow: '4 months (ReserveAmerica)', rigNotes: 'Modern paved full-hookup pull-throughs on reservoir 20 min from Quarry.' },
+      { name: 'Red Fleet State Park (Dinosaur Trackway)', lat: 40.5798, lng: -109.4242, naturalness: 88, hookups: 'W&E', electric: true, bookingEase: 72, bookingRisk: 'Low', bookingWindow: '4 months (ReserveAmerica)', rigNotes: 'Red sandstone mesas & hikeable real dinosaur footprint trackway 18 min north.' },
+      { name: 'Vernal / Dinosaurland KOA Holiday', lat: 40.4556, lng: -109.5122, naturalness: 60, hookups: 'Full', electric: true, bookingEase: 80, bookingRisk: 'Low', bookingWindow: '12 months (KOA)', rigNotes: 'Big-rig 50A pull-throughs & pool 18 min west in Vernal.' }
     ]
   };
 
@@ -2205,7 +2450,9 @@
     'banff_tm|coeur_dalene': [[51.1869,-115.5376],[51.1783,-115.5661],[51.1884,-115.5835],[51.1575,-115.6822],[51.1587,-115.7023],[51.1633,-115.7208],[51.2187,-115.7955],[51.2552,-115.8945],[51.2652,-115.9649],[51.2463,-116.0283],[51.1655,-116.1517],[51.1463,-116.1512],[51.0974,-116.0706],[51.0245,-115.9805],[50.9751,-115.9474],[50.9527,-115.9624],[50.9141,-116.0339],[50.8997,-116.0322],[50.8825,-116.0495],[50.8514,-116.0175],[50.8175,-116.0128],[50.8003,-115.9991],[50.733,-115.9103],[50.6746,-115.8882],[50.673,-115.9465],[50.6457,-115.971],[50.6333,-116.0541],[50.6223,-116.072],[50.5406,-116.0089],[50.4715,-115.9839],[50.4258,-115.9198],[50.3563,-115.8614],[50.3271,-115.8607],[50.3084,-115.9017],[50.2898,-115.8884],[50.1726,-115.8555],[50.1519,-115.8287],[50.1493,-115.8025],[50.099,-115.7574],[50.0181,-115.7525],[49.9883,-115.7641],[49.9622,-115.7613],[49.9132,-115.7337],[49.9087,-115.7415],[49.8642,-115.7252],[49.8105,-115.7688],[49.7987,-115.7531],[49.7308,-115.7182],[49.6206,-115.6264],[49.5953,-115.6813],[49.566,-115.689],[49.5476,-115.7324],[49.4659,-115.8289],[49.4411,-115.8754],[49.4271,-115.8741],[49.4054,-115.8488],[49.3927,-115.8604],[49.3736,-115.8253],[49.3552,-115.8206],[49.282,-115.8317],[49.2455,-115.8586],[49.2036,-115.9962],[49.1827,-116.0145],[49.1567,-116.0102],[49.1239,-116.0378],[49.0871,-116.0839],[49.0667,-116.156],[49.039,-116.1603],[49.0203,-116.1998],[49.0058,-116.1805],[48.9591,-116.1697],[48.9479,-116.1793],[48.9656,-116.2144],[48.9485,-116.2941],[48.9218,-116.3462],[48.8963,-116.354],[48.8528,-116.3328],[48.8386,-116.3382],[48.8077,-116.3305],[48.7891,-116.2985],[48.7489,-116.2889],[48.7197,-116.3105],[48.712,-116.304],[48.7022,-116.3143],[48.6962,-116.3096],[48.6736,-116.3365],[48.6454,-116.3504],[48.6202,-116.3515],[48.6022,-116.3756],[48.5493,-116.4055],[48.5187,-116.4432],[48.4239,-116.4968],[48.4088,-116.5252],[48.3829,-116.5437],[48.2855,-116.5503],[48.2645,-116.5385],[48.2321,-116.5403],[48.186,-116.5917],[48.1352,-116.6001],[48.0584,-116.6427],[48.0245,-116.6477],[47.9848,-116.6984],[47.9119,-116.7006],[47.821,-116.7876],[47.7007,-116.7918],[47.6777,-116.7805]],
     'coeur_dalene|yell_mad': [[47.6777,-116.7805],[47.6622,-116.7305],[47.6321,-116.705],[47.6235,-116.6624],[47.6308,-116.6102],[47.6211,-116.579],[47.6232,-116.5295],[47.5912,-116.4911],[47.5748,-116.444],[47.5788,-116.4227],[47.5635,-116.4034],[47.5463,-116.3432],[47.5481,-116.1388],[47.5302,-116.0889],[47.5318,-116.0552],[47.4719,-115.9199],[47.4739,-115.8716],[47.4608,-115.8243],[47.4699,-115.7653],[47.4594,-115.7272],[47.4624,-115.6966],[47.4419,-115.6889],[47.4186,-115.6238],[47.4182,-115.5348],[47.3905,-115.4101],[47.3754,-115.3793],[47.3781,-115.3552],[47.355,-115.2945],[47.3163,-115.2425],[47.3016,-115.1994],[47.2922,-115.1522],[47.298,-115.1034],[47.2663,-115.0581],[47.2386,-115.0489],[47.2333,-114.9862],[47.1884,-114.8828],[47.1332,-114.7981],[47.0863,-114.7835],[47.0773,-114.7668],[47.0572,-114.7619],[47.0125,-114.7261],[47.0189,-114.6529],[47.0041,-114.5562],[47.0205,-114.5227],[47.0018,-114.4864],[46.9909,-114.4331],[47.022,-114.3943],[47.0194,-114.3676],[47.0343,-114.3437],[47.0181,-114.2324],[46.94,-114.1115],[46.9135,-114.0351],[46.8662,-113.9747],[46.8784,-113.8976],[46.8007,-113.7705],[46.7865,-113.7203],[46.7273,-113.6918],[46.7251,-113.5734],[46.6971,-113.4856],[46.7045,-113.4573],[46.6957,-113.4126],[46.7053,-113.3747],[46.6974,-113.3538],[46.7187,-113.3163],[46.7125,-113.2691],[46.6711,-113.1471],[46.6193,-113.0585],[46.5986,-112.9414],[46.5809,-112.8986],[46.5582,-112.882],[46.538,-112.8256],[46.5243,-112.8199],[46.4973,-112.735],[46.4852,-112.724],[46.396,-112.7178],[46.3715,-112.7402],[46.2723,-112.7478],[46.1621,-112.7913],[46.1162,-112.8],[46.0719,-112.7835],[46.0105,-112.7087],[46.0052,-112.5759],[45.9928,-112.5551],[45.9803,-112.4809],[45.9457,-112.4647],[45.9202,-112.4349],[45.9072,-112.3258],[45.9136,-112.2726],[45.8776,-112.1017],[45.8692,-111.9545],[45.7769,-111.9103],[45.7359,-111.7948],[45.7225,-111.7843],[45.6939,-111.7836],[45.5712,-111.6907],[45.5354,-111.7002],[45.5145,-111.6872],[45.4623,-111.73],[45.3495,-111.7327],[45.3336,-111.7012],[45.2816,-111.6809],[45.1479,-111.6785],[45.0986,-111.6488],[44.9823,-111.6479],[44.9505,-111.6161],[44.9028,-111.5934],[44.8687,-111.561],[44.8378,-111.5088],[44.8275,-111.4307],[44.8543,-111.3983],[44.871,-111.3424],[44.8009,-111.2352],[44.8038,-111.1732],[44.7819,-111.1133],[44.6587,-111.0997],[44.6499,-111.0053],[44.6693,-110.9775],[44.6497,-110.9537],[44.6402,-110.8928],[44.6484,-110.8582]],
     'hells_gate|leavenworth': [[46.3536,-117.0545],[46.394,-117.0365],[46.4012,-117.0691],[46.4199,-117.0691],[46.4147,-117.0932],[46.4275,-117.1484],[46.4032,-117.244],[46.4366,-117.3244],[46.4442,-117.4025],[46.4361,-117.4308],[46.4465,-117.444],[46.4473,-117.4675],[46.4677,-117.4832],[46.4785,-117.6355],[46.4641,-117.7029],[46.491,-117.7656],[46.5169,-117.7922],[46.5468,-117.8813],[46.5096,-117.9517],[46.5029,-118.03],[46.5129,-118.1096],[46.5478,-118.1787],[46.5583,-118.1789],[46.5847,-118.2183],[46.6099,-118.2224],[46.6436,-118.2466],[46.6637,-118.2749],[46.6777,-118.3783],[46.6972,-118.3912],[46.6999,-118.4111],[46.7584,-118.3084],[46.778,-118.3776],[46.7949,-118.3947],[46.7946,-119.0139],[46.8117,-119.1335],[46.8867,-119.1331],[46.8982,-119.1445],[46.9608,-119.1181],[46.9918,-119.1183],[47.1,-119.2446],[47.1055,-119.837],[47.1192,-119.8535],[47.1613,-119.8535],[47.1653,-119.9392],[47.2329,-119.9393],[47.2433,-119.9781],[47.2304,-120.0025],[47.243,-120.0726],[47.2548,-120.0771],[47.2907,-120.0651],[47.3269,-120.0753],[47.3612,-120.113],[47.3941,-120.2811],[47.4207,-120.297],[47.4678,-120.2996],[47.4842,-120.4064],[47.5257,-120.4658],[47.5357,-120.5521],[47.5895,-120.6293],[47.5962,-120.6615]],
-    'cody|home': [[44.5048,-109.2571],[44.5008,-109.1879],[44.5217,-109.0719],[44.5116,-109.0261],[44.4084,-109.0061],[44.388,-108.9806],[44.3135,-108.9392],[44.2375,-108.8295],[44.2213,-108.8332],[44.1984,-108.8692],[44.1604,-108.8751],[44.1184,-108.7915],[44.0069,-108.6639],[43.9139,-108.4952],[43.8532,-108.4616],[43.7893,-108.4667],[43.7619,-108.4514],[43.6641,-108.2676],[43.6402,-108.2518],[43.6461,-108.212],[43.6186,-108.2226],[43.561,-108.2082],[43.5392,-108.1806],[43.5252,-108.175],[43.513,-108.1849],[43.4968,-108.1586],[43.4777,-108.1708],[43.4098,-108.1742],[43.3634,-108.1153],[43.2963,-108.1289],[43.2635,-108.1118],[43.2355,-108.1105],[43.2215,-107.9736],[43.1899,-107.9028],[43.1717,-107.8313],[43.1615,-107.7166],[43.1403,-107.6465],[43.1363,-107.4028],[43.0776,-107.2847],[43.0661,-107.1672],[43.0406,-107.0694],[43.0255,-106.9481],[43.0347,-106.8632],[43.0284,-106.7694],[42.9599,-106.6585],[42.8607,-106.4005],[42.8664,-106.3479],[42.8572,-106.3326],[42.8558,-106.2775],[42.8387,-106.1968],[42.8369,-105.8614],[42.8187,-105.7545],[42.8207,-105.7181],[42.8009,-105.6543],[42.7813,-105.5166],[42.7801,-105.4463],[42.7388,-105.3946],[42.7376,-105.3553],[42.7095,-105.2721],[42.6748,-105.2171],[42.6438,-105.1883],[42.6318,-105.1503],[42.552,-105.0386],[42.5207,-105.026],[42.4889,-105.0335],[42.4651,-105.0279],[42.382,-105.0465],[42.2826,-105.0491],[42.1942,-105.0049],[42.1351,-105.0012],[42.0995,-104.9874],[42.0732,-104.9663],[41.9462,-104.9493],[41.9222,-104.939],[41.8821,-104.882],[41.7918,-104.7917],[41.7747,-104.7962],[41.7575,-104.8319],[41.7106,-104.8367],[41.6941,-104.8292],[41.5228,-104.9],[41.4784,-104.8962],[41.4407,-104.8777],[41.3404,-104.8674],[41.2516,-104.8385],[41.1426,-104.8396],[41.0824,-104.8541],[41.0567,-104.8842],[41.0232,-104.9026],[40.7619,-104.992],[40.6942,-105.0007],[40.3829,-104.9937],[40.3422,-104.9805],[40.0029,-104.9808],[39.9092,-104.991],[39.8068,-104.9833],[39.7719,-104.9906],[39.7465,-105.0184],[39.7052,-104.9957],[39.6755,-104.9314],[39.5783,-104.8756],[39.519,-104.8674],[39.4308,-104.8794],[39.3722,-104.8561]]
+    'cody|home': [[44.5048,-109.2571],[44.5008,-109.1879],[44.5217,-109.0719],[44.5116,-109.0261],[44.4084,-109.0061],[44.388,-108.9806],[44.3135,-108.9392],[44.2375,-108.8295],[44.2213,-108.8332],[44.1984,-108.8692],[44.1604,-108.8751],[44.1184,-108.7915],[44.0069,-108.6639],[43.9139,-108.4952],[43.8532,-108.4616],[43.7893,-108.4667],[43.7619,-108.4514],[43.6641,-108.2676],[43.6402,-108.2518],[43.6461,-108.212],[43.6186,-108.2226],[43.561,-108.2082],[43.5392,-108.1806],[43.5252,-108.175],[43.513,-108.1849],[43.4968,-108.1586],[43.4777,-108.1708],[43.4098,-108.1742],[43.3634,-108.1153],[43.2963,-108.1289],[43.2635,-108.1118],[43.2355,-108.1105],[43.2215,-107.9736],[43.1899,-107.9028],[43.1717,-107.8313],[43.1615,-107.7166],[43.1403,-107.6465],[43.1363,-107.4028],[43.0776,-107.2847],[43.0661,-107.1672],[43.0406,-107.0694],[43.0255,-106.9481],[43.0347,-106.8632],[43.0284,-106.7694],[42.9599,-106.6585],[42.8607,-106.4005],[42.8664,-106.3479],[42.8572,-106.3326],[42.8558,-106.2775],[42.8387,-106.1968],[42.8369,-105.8614],[42.8187,-105.7545],[42.8207,-105.7181],[42.8009,-105.6543],[42.7813,-105.5166],[42.7801,-105.4463],[42.7388,-105.3946],[42.7376,-105.3553],[42.7095,-105.2721],[42.6748,-105.2171],[42.6438,-105.1883],[42.6318,-105.1503],[42.552,-105.0386],[42.5207,-105.026],[42.4889,-105.0335],[42.4651,-105.0279],[42.382,-105.0465],[42.2826,-105.0491],[42.1942,-105.0049],[42.1351,-105.0012],[42.0995,-104.9874],[42.0732,-104.9663],[41.9462,-104.9493],[41.9222,-104.939],[41.8821,-104.882],[41.7918,-104.7917],[41.7747,-104.7962],[41.7575,-104.8319],[41.7106,-104.8367],[41.6941,-104.8292],[41.5228,-104.9],[41.4784,-104.8962],[41.4407,-104.8777],[41.3404,-104.8674],[41.2516,-104.8385],[41.1426,-104.8396],[41.0824,-104.8541],[41.0567,-104.8842],[41.0232,-104.9026],[40.7619,-104.992],[40.6942,-105.0007],[40.3829,-104.9937],[40.3422,-104.9805],[40.0029,-104.9808],[39.9092,-104.991],[39.8068,-104.9833],[39.7719,-104.9906],[39.7465,-105.0184],[39.7052,-104.9957],[39.6755,-104.9314],[39.5783,-104.8756],[39.519,-104.8674],[39.4308,-104.8794],[39.3722,-104.8561]],
+    'dinosaur_nm|craters_moon': [[40.4404,-109.3016],[40.4555,-109.5287],[40.6062,-109.4981],[40.8842,-109.4521],[40.9964,-109.5892],[41.3045,-109.5612],[41.5284,-109.4662],[41.5646,-109.5509],[41.5437,-109.9147],[41.6524,-110.2215],[41.7922,-110.5382],[41.9462,-110.7541],[42.1645,-111.0452],[42.3222,-111.2981],[42.6542,-111.6042],[42.6184,-112.0124],[42.6488,-112.1922],[42.8713,-112.4455],[43.0684,-112.4312],[43.1905,-112.3452],[43.3682,-112.6624],[43.4742,-112.9215],[43.5884,-113.1622],[43.6366,-113.3005],[43.5412,-113.4425],[43.4616,-113.5625]],
+    'lewis_clark|yell_mad': [[45.8224,-111.8648],[45.8622,-111.7345],[45.8914,-111.5522],[45.7742,-111.5924],[45.6024,-111.6852],[45.3488,-111.7295],[45.1642,-111.6522],[44.9784,-111.5842],[44.8242,-111.4215],[44.7812,-111.2145],[44.6621,-111.1041],[44.6484,-110.8582]]
   };
 
   function getCorridor(fromId, toId) {
@@ -2435,6 +2682,109 @@
         { to: 'boysen',       nights: 2, miles: 204, carHrs: 3.8, diff: 2.4, needsDump: true,  delayHrs: 0.15, roadNote: 'US-14/16 E -> WY-120 -> Wind River Canyon' },
         { to: 'home',         nights: 0, miles: 394, carHrs: 6.1, diff: 1.6, needsDump: false, delayHrs: 0.25, roadNote: 'US-20/26 E -> I-25 S Home' }
       ]
+    },
+    {
+      id: 'R12',
+      name: "Craters of the Moon, Coeur d'Alene & Leavenworth Out + Glacier & Dinosaur NM",
+      shortName: "Craters, CDA, Leavenworth & Dino",
+      syncType: 'Herald PP (266 / 231 mi even split)',
+      highlights: "Replaces Wallowa with surreal lava tubes at Craters of the Moon, Lake Coeur d'Alene & Bavarian Leavenworth outbound, then Glacier NP + Dinosaur National Monument cliffside fossils homebound!",
+      legs: [
+        { to: 'bear_lake',    nights: 1, miles: 448, carHrs: 7.0, diff: 2.0, needsDump: false, delayHrs: 0.25, roadNote: 'I-25 N -> I-80 W -> UT-30' },
+        { to: 'craters_moon', nights: 1, miles: 213, carHrs: 3.6, diff: 1.8, needsDump: false, delayHrs: 0.15, roadNote: 'US-30 -> I-15 N -> US-26/20 W Lava Fields' },
+        { to: 'coeur_dalene', nights: 2, miles: 444, carHrs: 7.3, diff: 2.4, needsDump: true,  delayHrs: 0.20, roadNote: "US-93 N Salmon River -> US-12/I-90 W to Lake Coeur d'Alene" },
+        { to: 'leavenworth',  nights: 2, miles: 226, carHrs: 4.5, diff: 2.3, needsDump: false, delayHrs: 0.20, roadNote: 'I-90 W -> US-2 W across Columbia Plateau to Leavenworth' },
+        { to: 'van_fc',       nights: 7, miles: 192, carHrs: 4.3, diff: 2.8, needsDump: false, delayHrs: 0.75, roadNote: 'US-2 Stevens Pass -> I-5 N -> Peace Arch Border' },
+        { to: 'herald',       nights: 1, miles: 266, carHrs: 4.4, diff: 2.8, needsDump: false, delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 -> BC-1 E (Train Sync Day 1)' },
+        { to: 'banff_tm',     nights: 7, miles: 231, carHrs: 4.1, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass -> Banff Townsite (Train Sync Day 2)' },
+        { to: 'glacier_sm',   nights: 2, miles: 238, carHrs: 4.2, diff: 2.2, needsDump: false, delayHrs: 0.50, roadNote: 'AB-1 E -> AB-201 SW -> AB-2 S -> US-89 (Piegan Border)' },
+        { to: 'yell_mad',     nights: 4, miles: 348, carHrs: 5.9, diff: 2.1, needsDump: true,  delayHrs: 0.25, roadNote: 'US-89 S -> I-15 S -> I-90 E -> US-191 S' },
+        { to: 'dinosaur_nm',  nights: 2, miles: 402, carHrs: 7.2, diff: 2.4, needsDump: true,  delayHrs: 0.25, roadNote: 'US-89/191 S through Teton & Flaming Gorge -> Vernal' },
+        { to: 'home',         nights: 0, miles: 338, carHrs: 6.0, diff: 2.3, needsDump: true,  delayHrs: 0.25, roadNote: 'US-40 E Steamboat -> I-70 E -> I-25 S Home' }
+      ]
+    },
+    {
+      id: 'R13',
+      name: "All-Star Loop: Dinosaur NM, Craters, Hells Gate & Leavenworth Out + CDA & Caverns Return",
+      shortName: "Dino, Craters, Hells Gate, CDA & Caverns",
+      syncType: 'Herald PP (266 / 231 mi even split)',
+      highlights: "Hits every single wishlist highlight in one zero-RED loop: Dinosaur NM fossils, Craters of the Moon lava tubes, Hells Gate (shorter Wallowa alt) & Leavenworth outbound, then Coeur d'Alene & Lewis & Clark Caverns on the return!",
+      legs: [
+        { to: 'dinosaur_nm',  nights: 1, miles: 338, carHrs: 6.0, diff: 2.3, needsDump: false, delayHrs: 0.25, roadNote: 'I-70 W -> US-40 W Dinosaur Quarry (110 mi shorter than Bear Lake!)' },
+        { to: 'craters_moon', nights: 1, miles: 375, carHrs: 6.4, diff: 2.1, needsDump: true,  delayHrs: 0.20, roadNote: 'US-191 N -> US-30 -> I-15 N -> US-26/20 W Craters' },
+        { to: 'hells_gate',   nights: 1, miles: 426, carHrs: 7.1, diff: 2.8, needsDump: true,  delayHrs: 0.20, roadNote: 'US-20 -> ID-55 -> US-95 N Salmon River (Shorter Wallowa Alt)' },
+        { to: 'leavenworth',  nights: 2, miles: 247, carHrs: 5.2, diff: 2.4, needsDump: false, delayHrs: 0.20, roadNote: 'US-195 -> I-90 W -> US-97 -> US-2 Bavarian Leavenworth' },
+        { to: 'van_ge',       nights: 7, miles: 213, carHrs: 5.0, diff: 2.9, needsDump: false, delayHrs: 0.75, roadNote: 'US-2 Stevens Pass -> I-5 N -> Peace Arch Border' },
+        { to: 'herald',       nights: 1, miles: 266, carHrs: 4.4, diff: 2.8, needsDump: true,  delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 -> BC-1 E (Train Sync Day 1)' },
+        { to: 'banff_pm',     nights: 7, miles: 231, carHrs: 4.1, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass -> Bow Valley Pkwy (Train Sync Day 2)' },
+        { to: 'coeur_dalene', nights: 2, miles: 321, carHrs: 6.3, diff: 2.6, needsDump: true,  delayHrs: 0.55, roadNote: "BC-93 S -> US-95 S via Sandpoint to Lake Coeur d'Alene" },
+        { to: 'lewis_clark',  nights: 2, miles: 311, carHrs: 5.3, diff: 2.2, needsDump: false, delayHrs: 0.20, roadNote: 'I-90 E Lookout Pass & Missoula -> L&C Caverns SP' },
+        { to: 'yell_mad',     nights: 4, miles: 119, carHrs: 2.3, diff: 1.9, needsDump: false, delayHrs: 0.20, roadNote: 'US-287 S Ennis & Hebgen Lake -> West Yellowstone' },
+        { to: 'sinks',        nights: 1, miles: 233, carHrs: 4.2, diff: 2.4, needsDump: true,  delayHrs: 0.20, roadNote: 'US-89 S -> Togwotee Pass -> Sinks Canyon Lander' },
+        { to: 'home',         nights: 0, miles: 469, carHrs: 7.4, diff: 1.9, needsDump: false, delayHrs: 0.25, roadNote: 'US-287 S -> I-80 E -> I-25 S Home' }
+      ]
+    },
+    {
+      id: 'R14',
+      name: "I-90 Caverns & Lakes Express: L&C Caverns, CDA, Leavenworth + Waterton & Dinosaur NM",
+      shortName: "Caverns (2n), CDA, Leavenworth & Dino",
+      syncType: 'Herald PP (266 / 231 mi even split)',
+      highlights: "Shortest mileage & unhurried 2-night stays at Lewis & Clark Caverns, Coeur d'Alene, Leavenworth & Dinosaur NM — zero 400+ mi days after Day 1, plus Waterton Lakes!",
+      legs: [
+        { to: 'tongue_river', nights: 1, miles: 446, carHrs: 6.7, diff: 1.6, needsDump: false, delayHrs: 0.25, roadNote: 'I-25 N -> I-90 W -> MT-314' },
+        { to: 'lewis_clark',  nights: 2, miles: 304, carHrs: 4.8, diff: 1.8, needsDump: false, delayHrs: 0.15, roadNote: 'I-90 W across Bozeman Pass (2 full nights for cave tours & Ringing Rocks)' },
+        { to: 'coeur_dalene', nights: 2, miles: 322, carHrs: 5.6, diff: 2.2, needsDump: false, delayHrs: 0.20, roadNote: "I-90 W Lookout Pass -> Lake Coeur d'Alene" },
+        { to: 'leavenworth',  nights: 2, miles: 226, carHrs: 4.5, diff: 2.3, needsDump: false, delayHrs: 0.20, roadNote: 'I-90 W -> US-2 W across Columbia Plateau to Leavenworth' },
+        { to: 'van_fc',       nights: 7, miles: 192, carHrs: 4.3, diff: 2.8, needsDump: false, delayHrs: 0.75, roadNote: 'US-2 Stevens Pass -> I-5 N -> Peace Arch Border' },
+        { to: 'herald',       nights: 1, miles: 266, carHrs: 4.4, diff: 2.8, needsDump: false, delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 -> BC-1 E (Train Sync Day 1)' },
+        { to: 'banff_pm',     nights: 7, miles: 231, carHrs: 4.1, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass -> Bow Valley Pkwy (Train Sync Day 2)' },
+        { to: 'waterton',     nights: 1, miles: 224, carHrs: 3.9, diff: 2.1, needsDump: true,  delayHrs: 0.25, roadNote: 'AB-1 E -> AB-201 SW -> AB-2 S -> AB-6 Waterton Lakes' },
+        { to: 'yell_mad',     nights: 4, miles: 364, carHrs: 6.1, diff: 2.2, needsDump: false, delayHrs: 0.55, roadNote: 'AB-6 -> US-89 (Piegan Border) -> I-15 S -> US-191 S' },
+        { to: 'dinosaur_nm',  nights: 2, miles: 402, carHrs: 7.2, diff: 2.4, needsDump: true,  delayHrs: 0.25, roadNote: 'US-89/191 S via Grand Teton & Flaming Gorge -> Dinosaur NM' },
+        { to: 'home',         nights: 0, miles: 338, carHrs: 6.0, diff: 2.3, needsDump: true,  delayHrs: 0.25, roadNote: 'US-40 E Steamboat -> I-70 E -> I-25 S Home' }
+      ]
+    },
+    {
+      id: 'R15',
+      name: "Ponderosa Forest Shortcut: McCall, CDA & Leavenworth Out + Glacier, Teton & Dinosaur NM",
+      shortName: "Ponderosa, CDA, Leavenworth & Dino",
+      syncType: 'Herald PP (266 / 231 mi even split)',
+      highlights: "Swaps Wallowa for pine-forested Ponderosa SP (McCall, 50 mi shorter from Bear Lake!) + 2n Coeur d'Alene + 2n Leavenworth, then Glacier NP, Grand Teton & 2n Dinosaur NM with the easiest max driving day (12.0h)!",
+      legs: [
+        { to: 'bear_lake',    nights: 1, miles: 448, carHrs: 7.0, diff: 2.0, needsDump: false, delayHrs: 0.25, roadNote: 'I-25 N -> I-80 W -> UT-30' },
+        { to: 'ponderosa',    nights: 1, miles: 366, carHrs: 6.2, diff: 2.6, needsDump: false, delayHrs: 0.20, roadNote: 'I-84 W -> ID-55 N Payette River Canyon (Shorter Wallowa Alt)' },
+        { to: 'coeur_dalene', nights: 2, miles: 264, carHrs: 5.0, diff: 2.5, needsDump: false, delayHrs: 0.20, roadNote: "US-95 N Salmon River & Palouse -> Lake Coeur d'Alene" },
+        { to: 'leavenworth',  nights: 2, miles: 226, carHrs: 4.5, diff: 2.3, needsDump: false, delayHrs: 0.20, roadNote: 'I-90 W -> US-2 W to Bavarian Leavenworth' },
+        { to: 'van_ge',       nights: 7, miles: 213, carHrs: 5.0, diff: 2.9, needsDump: false, delayHrs: 0.75, roadNote: 'US-2 Stevens Pass -> I-5 N -> Peace Arch Border' },
+        { to: 'herald',       nights: 1, miles: 266, carHrs: 4.4, diff: 2.8, needsDump: true,  delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 -> BC-1 E (Train Sync Day 1)' },
+        { to: 'banff_tm',     nights: 7, miles: 231, carHrs: 4.1, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass -> Banff Townsite (Train Sync Day 2)' },
+        { to: 'glacier_sm',   nights: 1, miles: 238, carHrs: 4.2, diff: 2.2, needsDump: false, delayHrs: 0.50, roadNote: 'AB-1 E -> AB-201 SW -> AB-2 S -> US-89 (Piegan Border)' },
+        { to: 'yell_mad',     nights: 4, miles: 348, carHrs: 5.9, diff: 2.1, needsDump: true,  delayHrs: 0.25, roadNote: 'US-89 S -> I-15 S -> I-90 E -> US-191 S' },
+        { to: 'teton',        nights: 1, miles: 73,  carHrs: 1.9, diff: 2.3, needsDump: true,  delayHrs: 0.25, roadNote: 'Grand Loop Rd S -> John D. Rockefeller Pkwy' },
+        { to: 'dinosaur_nm',  nights: 2, miles: 344, carHrs: 6.4, diff: 2.3, needsDump: true,  delayHrs: 0.25, roadNote: 'US-191 S via Flaming Gorge -> Dinosaur National Monument' },
+        { to: 'home',         nights: 0, miles: 338, carHrs: 6.0, diff: 2.3, needsDump: true,  delayHrs: 0.25, roadNote: 'US-40 E Steamboat -> I-70 E -> I-25 S Home' }
+      ]
+    },
+    {
+      id: 'R16',
+      name: "Lava Tubes & Caverns Split Loop: Craters, Hells Gate & Leavenworth Out + CDA, Caverns & Thermopolis",
+      shortName: "Craters, Leavenworth, CDA & Caverns",
+      syncType: 'Paul Lake PP (Kamloops Day 1 Dinner Sync)',
+      highlights: "Wind River foothills, Craters of the Moon lava tubes, Hells Gate jet-boat gorge & Leavenworth outbound, Kamloops train-night dinner sync, then Coeur d'Alene, L&C Caverns & Thermopolis dinos home!",
+      legs: [
+        { to: 'fremont',      nights: 1, miles: 478, carHrs: 7.3, diff: 1.9, needsDump: false, delayHrs: 0.25, roadNote: 'I-25 N -> I-80 W -> US-191 N Pinedale' },
+        { to: 'craters_moon', nights: 1, miles: 245, carHrs: 4.3, diff: 2.1, needsDump: true,  delayHrs: 0.15, roadNote: 'US-191/26 -> Idaho Falls -> US-20 W Craters of the Moon' },
+        { to: 'hells_gate',   nights: 1, miles: 426, carHrs: 7.1, diff: 2.8, needsDump: true,  delayHrs: 0.20, roadNote: 'US-20 -> ID-55 -> US-95 N Salmon River (Shorter Wallowa Alt)' },
+        { to: 'leavenworth',  nights: 2, miles: 247, carHrs: 5.2, diff: 2.4, needsDump: false, delayHrs: 0.20, roadNote: 'US-195 -> I-90 W -> US-97 -> US-2 Bavarian Leavenworth' },
+        { to: 'van_fc',       nights: 7, miles: 192, carHrs: 4.3, diff: 2.8, needsDump: false, delayHrs: 0.75, roadNote: 'US-2 Stevens Pass -> I-5 N -> Peace Arch Border' },
+        { to: 'paul_lake',    nights: 1, miles: 215, carHrs: 3.6, diff: 2.7, needsDump: false, delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 -> Kamloops (Train Dinner Sync)' },
+        { to: 'banff_tm',     nights: 7, miles: 304, carHrs: 5.3, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass & Kicking Horse (Train Sync Day 2)' },
+        { to: 'coeur_dalene', nights: 2, miles: 333, carHrs: 6.5, diff: 2.6, needsDump: false, delayHrs: 0.55, roadNote: "BC-93 S -> US-95 S via Sandpoint to Lake Coeur d'Alene" },
+        { to: 'lewis_clark',  nights: 1, miles: 311, carHrs: 5.3, diff: 2.2, needsDump: false, delayHrs: 0.20, roadNote: 'I-90 E Lookout Pass & Missoula -> L&C Caverns SP' },
+        { to: 'yell_mad',     nights: 4, miles: 119, carHrs: 2.3, diff: 1.9, needsDump: false, delayHrs: 0.20, roadNote: 'US-287 S Ennis & Hebgen Lake -> West Yellowstone' },
+        { to: 'boysen',       nights: 2, miles: 204, carHrs: 3.8, diff: 2.4, needsDump: true,  delayHrs: 0.15, roadNote: 'US-14/16 E -> WY-120 -> Wind River Canyon & Thermopolis' },
+        { to: 'home',         nights: 0, miles: 394, carHrs: 6.1, diff: 1.6, needsDump: false, delayHrs: 0.25, roadNote: 'US-20/26 E -> I-25 S Home' }
+      ]
     }
   ];
 
@@ -2454,7 +2804,7 @@
     [[42,-120],[39,-120],[35,-114.6],[37,-114.05],[42,-114.05]] // NV
   ];
 
-  const STOP_MEDIA = {"bear_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Bear_Lake.jpg/500px-Bear_Lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.utah.gov/parks/bear-lake/","wikiUrl":"https://en.wikipedia.org/wiki/Bear_Lake_(Idaho%E2%80%93Utah)"},"wallowa":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Wallowa_mts_lake.jpg/500px-Wallowa_mts_lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=152","wikiUrl":"https://en.wikipedia.org/wiki/Wallowa_Lake"},"chelan":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Stehekin_Chelan.JPG/500px-Stehekin_Chelan.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/lake-chelan-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Lake_Chelan"},"van_ge":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Golden_ears_summit.jpg/500px-Golden_ears_summit.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://bcparks.ca/golden-ears-park/","wikiUrl":"https://en.wikipedia.org/wiki/Golden_Ears_Provincial_Park"},"van_fc":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Ft._Langley_01.JPG/500px-Ft._Langley_01.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fortcamping.com/","wikiUrl":"https://en.wikipedia.org/wiki/Fort_Langley_National_Historic_Site"},"herald":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/ShuswapLake.JPG/500px-ShuswapLake.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://bcparks.ca/herald-park/","wikiUrl":"https://en.wikipedia.org/wiki/Shuswap_Lake"},"paul_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Paul_Lake_Provincial_Park%2C_British_Columbia.jpg/500px-Paul_Lake_Provincial_Park%2C_British_Columbia.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://bcparks.ca/paul-lake-park/","wikiUrl":"https://en.wikipedia.org/wiki/Paul_Lake_Provincial_Park"},"banff_pm":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/500px-Moraine_Lake_17092005.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.canada.ca/pn-np/ab/banff/activ/camping","wikiUrl":"https://en.wikipedia.org/wiki/Banff_National_Park"},"banff_tm":{"img":"https://upload.wikimedia.org/wikipedia/commons/0/03/Banff_from_Sulphur_Mtn_2004.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","officialUrl":"https://parks.canada.ca/pn-np/ab/banff/activ/camping","wikiUrl":"https://en.wikipedia.org/wiki/Tunnel_Mountain"},"radium":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Stanley_Valley.jpg/500px-Stanley_Valley.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.canada.ca/pn-np/bc/kootenay/activ/sources-springs","wikiUrl":"https://en.wikipedia.org/wiki/Radium_Springs"},"yell_mad":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Grand_Canyon_of_the_Yellowstone_Lower_Falls_%2895819p%29.jpg/500px-Grand_Canyon_of_the_Yellowstone_Lower_Falls_%2895819p%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/yell/planyourvisit/campgrounds.htm","wikiUrl":"https://en.wikipedia.org/wiki/Yellowstone_National_Park"},"sinks":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Sinks_Canyon_state_park.jpg/500px-Sinks_Canyon_state_park.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://wyoparks.wyo.gov/index.php/places-to-go/sinks-canyon","wikiUrl":"https://en.wikipedia.org/wiki/Sinks_Canyon_State_Park"},"three_island":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Three_Island_Crossing_Oregon_National_Historic_Trail_%2823749131021%29.jpg/500px-Three_Island_Crossing_Oregon_National_Historic_Trail_%2823749131021%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parksandrecreation.idaho.gov/parks/three-island-crossing/","wikiUrl":"https://en.wikipedia.org/wiki/Three_Island_Crossing_State_Park"},"painted_hills":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Painted_Hills_2009.08.13.11.08.52.jpg/500px-Painted_Hills_2009.08.13.11.08.52.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/joda/planyourvisit/ptd-hills-unit.htm","wikiUrl":"https://en.wikipedia.org/wiki/Painted_Hills"},"glacier_sm":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/St_Mary_Lake.jpg/500px-St_Mary_Lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/glac/planyourvisit/camping.htm","wikiUrl":"https://en.wikipedia.org/wiki/Saint_Mary_Lake"},"devils_tower":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Columnar-jointed_porphyritic_phonolite_%28Eocene%2C_49_Ma%3B_Devils_Tower%2C_Wyoming%2C_USA%29_48.jpg/500px-Columnar-jointed_porphyritic_phonolite_%28Eocene%2C_49_Ma%3B_Devils_Tower%2C_Wyoming%2C_USA%29_48.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/deto/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Devils_Tower"},"flaming_gorge":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Evening_view_of_Flaming_Gorge_from_Sheep_Creek_Overlook%2C_2009.jpg/500px-Evening_view_of_Flaming_Gorge_from_Sheep_Creek_Overlook%2C_2009.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/recarea/ashley/recarea/?recid=72195","wikiUrl":"https://en.wikipedia.org/wiki/Flaming_Gorge_National_Recreation_Area"},"city_rocks":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/City_of_Rocks_NR_view_072617.jpg/500px-City_of_Rocks_NR_view_072617.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/ciro/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/City_of_Rocks_National_Reserve"},"columbia_gorge":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Multnomah_Falls_on_2_August_2012.jpg/500px-Multnomah_Falls_on_2_August_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=31","wikiUrl":"https://en.wikipedia.org/wiki/Multnomah_Falls"},"drumheller":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Royal_Tyrrell_Museum_from_the_staircase.jpg/500px-Royal_Tyrrell_Museum_from_the_staircase.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://tyrrellmuseum.com/","wikiUrl":"https://en.wikipedia.org/wiki/Royal_Tyrrell_Museum_of_Palaeontology"},"gates_mtn":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Gates_of_the_Mountains3.JPG/500px-Gates_of_the_Mountains3.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.gatesofthemountains.com/","wikiUrl":"https://en.wikipedia.org/wiki/Gates_of_the_Mountains_Wilderness"},"boysen":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Wind_River_%28Wind_River_Canyon%2C_Owl_Creek_Mountains%2C_Wyoming%2C_USA%29_7_%2819226621624%29.jpg/500px-Wind_River_%28Wind_River_Canyon%2C_Owl_Creek_Mountains%2C_Wyoming%2C_USA%29_7_%2819226621624%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://wyomingdinosaurcenter.org/","wikiUrl":"https://en.wikipedia.org/wiki/Wind_River_Canyon"},"ponderosa":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Payette_Lake_North_Shore_Sunrise.jpg/500px-Payette_Lake_North_Shore_Sunrise.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parksandrecreation.idaho.gov/parks/ponderosa/","wikiUrl":"https://en.wikipedia.org/wiki/Ponderosa_State_Park"},"steamboat":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Dry_Falls_%28Washington%29.jpg/500px-Dry_Falls_%28Washington%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/steamboat-rock-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Dry_Falls"},"seeley":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Seeley_Lake_Montana_20130716_04.JPG/500px-Seeley_Lake_Montana_20130716_04.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/recarea/lolo/recarea/?recid=10290","wikiUrl":"https://en.wikipedia.org/wiki/Seeley_Lake,_Montana"},"teton":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Barns_grand_tetons.jpg/500px-Barns_grand_tetons.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/grte/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Grand_Teton_National_Park"},"tongue_river":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Bighorn_Canyon_North_District_Snow.jpg/500px-Bighorn_Canyon_North_District_Snow.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/bica/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Bighorn_Canyon_National_Recreation_Area"},"lewis_clark":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Lewis_and_clark_caverns.jpg/500px-Lewis_and_clark_caverns.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://fwp.mt.gov/stateparks/lewis-and-clark-caverns","wikiUrl":"https://en.wikipedia.org/wiki/Lewis_and_Clark_Caverns"},"riverside_spokane":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Bowl_and_Pitcher.jpg/500px-Bowl_and_Pitcher.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/riverside-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Riverside_State_Park"},"deception_pass":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Deception_Pass_Bridge_03.jpg/500px-Deception_Pass_Bridge_03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/deception-pass-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Deception_Pass"},"cody":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Cody-Buffalo_Bill_Center_of_the_West_11-09-2014_17-51-32.JPG/500px-Cody-Buffalo_Bill_Center_of_the_West_11-09-2014_17-51-32.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://centerofthewest.org/","wikiUrl":"https://en.wikipedia.org/wiki/Buffalo_Bill_Center_of_the_West"},"bruneau":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Bruneau_sand_dunes.jpg/500px-Bruneau_sand_dunes.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parksandrecreation.idaho.gov/parks/bruneau-dunes/","wikiUrl":"https://en.wikipedia.org/wiki/Bruneau_Dunes_State_Park"},"wanapum":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/PetrifiedWoodGPFSP.jpg/500px-PetrifiedWoodGPFSP.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/ginkgo-petrified-forest-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Ginkgo_Petrified_Forest_State_Park"},"fort_worden":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/BIG_LEAF_MAPLES_HOH.jpg/500px-BIG_LEAF_MAPLES_HOH.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/fort-worden-historical-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Hoh_Rainforest"},"whitefish":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Whitefish_Lake_from_State_Beach_to_Whitefish_Mountain_Resort_Autumn_Courtesy_of_Mike_Koopal.jpg/500px-Whitefish_Lake_from_State_Beach_to_Whitefish_Mountain_Resort_Autumn_Courtesy_of_Mike_Koopal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://fwp.mt.gov/stateparks/whitefish-lake","wikiUrl":"https://en.wikipedia.org/wiki/Whitefish_Lake_(Montana)"},"fremont":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/WindRiverRangeWY.jpg/500px-WindRiverRangeWY.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/recarea/btnf/recarea/?recid=71625","wikiUrl":"https://en.wikipedia.org/wiki/Wind_River_Range"},"sawtooths":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Sawtooth_Range.JPG/500px-Sawtooth_Range.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/sawtooth","wikiUrl":"https://en.wikipedia.org/wiki/Sawtooth_Range_(Idaho)"},"hells_gate":{"img":"https://upload.wikimedia.org/wikipedia/commons/3/36/OR_hells_canyon.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","officialUrl":"https://parksandrecreation.idaho.gov/parks/hells-gate/","wikiUrl":"https://en.wikipedia.org/wiki/Hells_Canyon"},"alta_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Cascade_Pass_and_Pelton_Basin.jpg/500px-Cascade_Pass_and_Pelton_Basin.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/alta-lake-state-park","wikiUrl":"https://en.wikipedia.org/wiki/North_Cascades_National_Park"},"waterton":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Watertonlake.jpg/500px-Watertonlake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.canada.ca/pn-np/ab/waterton","wikiUrl":"https://en.wikipedia.org/wiki/Waterton_Lakes_National_Park"},"green_river":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Mineral-Bottom.jpg/500px-Mineral-Bottom.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.utah.gov/parks/green-river/","wikiUrl":"https://en.wikipedia.org/wiki/Green_River_(Colorado_River_tributary)"},"great_basin":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Prometheus_Wheeler.jpg/500px-Prometheus_Wheeler.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/grba/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Great_Basin_National_Park"},"crater_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Crater_Lake_National_Park_%282023%29.jpg/500px-Crater_Lake_National_Park_%282023%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/crla/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Crater_Lake"},"hood_river":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Oregon_Mount_Hood_from_Trillium_Lake_2024.jpg/500px-Oregon_Mount_Hood_from_Trillium_Lake_2024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=118","wikiUrl":"https://en.wikipedia.org/wiki/Mount_Hood"},"flathead":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Flathead_Lake.jpeg/500px-Flathead_Lake.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://fwp.mt.gov/stateparks/flathead-lake-wayfarers","wikiUrl":"https://en.wikipedia.org/wiki/Flathead_Lake"},"leavenworth":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Front_St_westward_5849.jpg/500px-Front_St_westward_5849.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://leavenworth.org/","wikiUrl":"https://en.wikipedia.org/wiki/Leavenworth,_Washington"},"coeur_dalene":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Lakecoeurdalenebig.jpg/500px-Lakecoeurdalenebig.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.coeurdalene.org/","wikiUrl":"https://en.wikipedia.org/wiki/Lake_Coeur_d%27Alene"}};
+  const STOP_MEDIA = {"bear_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Bear_Lake.jpg/500px-Bear_Lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.utah.gov/parks/bear-lake/","wikiUrl":"https://en.wikipedia.org/wiki/Bear_Lake_(Idaho%E2%80%93Utah)"},"wallowa":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Wallowa_mts_lake.jpg/500px-Wallowa_mts_lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=152","wikiUrl":"https://en.wikipedia.org/wiki/Wallowa_Lake"},"chelan":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Stehekin_Chelan.JPG/500px-Stehekin_Chelan.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/lake-chelan-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Lake_Chelan"},"van_ge":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Golden_ears_summit.jpg/500px-Golden_ears_summit.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://bcparks.ca/golden-ears-park/","wikiUrl":"https://en.wikipedia.org/wiki/Golden_Ears_Provincial_Park"},"van_fc":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Ft._Langley_01.JPG/500px-Ft._Langley_01.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fortcamping.com/","wikiUrl":"https://en.wikipedia.org/wiki/Fort_Langley_National_Historic_Site"},"herald":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/ShuswapLake.JPG/500px-ShuswapLake.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://bcparks.ca/herald-park/","wikiUrl":"https://en.wikipedia.org/wiki/Shuswap_Lake"},"paul_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Paul_Lake_Provincial_Park%2C_British_Columbia.jpg/500px-Paul_Lake_Provincial_Park%2C_British_Columbia.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://bcparks.ca/paul-lake-park/","wikiUrl":"https://en.wikipedia.org/wiki/Paul_Lake_Provincial_Park"},"banff_pm":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/500px-Moraine_Lake_17092005.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.canada.ca/pn-np/ab/banff/activ/camping","wikiUrl":"https://en.wikipedia.org/wiki/Banff_National_Park"},"banff_tm":{"img":"https://upload.wikimedia.org/wikipedia/commons/0/03/Banff_from_Sulphur_Mtn_2004.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","officialUrl":"https://parks.canada.ca/pn-np/ab/banff/activ/camping","wikiUrl":"https://en.wikipedia.org/wiki/Tunnel_Mountain"},"radium":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Stanley_Valley.jpg/500px-Stanley_Valley.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.canada.ca/pn-np/bc/kootenay/activ/sources-springs","wikiUrl":"https://en.wikipedia.org/wiki/Radium_Springs"},"yell_mad":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Grand_Canyon_of_the_Yellowstone_Lower_Falls_%2895819p%29.jpg/500px-Grand_Canyon_of_the_Yellowstone_Lower_Falls_%2895819p%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/yell/planyourvisit/campgrounds.htm","wikiUrl":"https://en.wikipedia.org/wiki/Yellowstone_National_Park"},"sinks":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Sinks_Canyon_state_park.jpg/500px-Sinks_Canyon_state_park.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://wyoparks.wyo.gov/index.php/places-to-go/sinks-canyon","wikiUrl":"https://en.wikipedia.org/wiki/Sinks_Canyon_State_Park"},"three_island":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Three_Island_Crossing_Oregon_National_Historic_Trail_%2823749131021%29.jpg/500px-Three_Island_Crossing_Oregon_National_Historic_Trail_%2823749131021%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parksandrecreation.idaho.gov/parks/three-island-crossing/","wikiUrl":"https://en.wikipedia.org/wiki/Three_Island_Crossing_State_Park"},"painted_hills":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Painted_Hills_2009.08.13.11.08.52.jpg/500px-Painted_Hills_2009.08.13.11.08.52.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/joda/planyourvisit/ptd-hills-unit.htm","wikiUrl":"https://en.wikipedia.org/wiki/Painted_Hills"},"glacier_sm":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/St_Mary_Lake.jpg/500px-St_Mary_Lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/glac/planyourvisit/camping.htm","wikiUrl":"https://en.wikipedia.org/wiki/Saint_Mary_Lake"},"devils_tower":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Columnar-jointed_porphyritic_phonolite_%28Eocene%2C_49_Ma%3B_Devils_Tower%2C_Wyoming%2C_USA%29_48.jpg/500px-Columnar-jointed_porphyritic_phonolite_%28Eocene%2C_49_Ma%3B_Devils_Tower%2C_Wyoming%2C_USA%29_48.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/deto/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Devils_Tower"},"flaming_gorge":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Evening_view_of_Flaming_Gorge_from_Sheep_Creek_Overlook%2C_2009.jpg/500px-Evening_view_of_Flaming_Gorge_from_Sheep_Creek_Overlook%2C_2009.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/recarea/ashley/recarea/?recid=72195","wikiUrl":"https://en.wikipedia.org/wiki/Flaming_Gorge_National_Recreation_Area"},"city_rocks":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/City_of_Rocks_NR_view_072617.jpg/500px-City_of_Rocks_NR_view_072617.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/ciro/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/City_of_Rocks_National_Reserve"},"columbia_gorge":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Multnomah_Falls_on_2_August_2012.jpg/500px-Multnomah_Falls_on_2_August_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=31","wikiUrl":"https://en.wikipedia.org/wiki/Multnomah_Falls"},"drumheller":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Royal_Tyrrell_Museum_from_the_staircase.jpg/500px-Royal_Tyrrell_Museum_from_the_staircase.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://tyrrellmuseum.com/","wikiUrl":"https://en.wikipedia.org/wiki/Royal_Tyrrell_Museum_of_Palaeontology"},"gates_mtn":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Gates_of_the_Mountains3.JPG/500px-Gates_of_the_Mountains3.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.gatesofthemountains.com/","wikiUrl":"https://en.wikipedia.org/wiki/Gates_of_the_Mountains_Wilderness"},"boysen":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Wind_River_%28Wind_River_Canyon%2C_Owl_Creek_Mountains%2C_Wyoming%2C_USA%29_7_%2819226621624%29.jpg/500px-Wind_River_%28Wind_River_Canyon%2C_Owl_Creek_Mountains%2C_Wyoming%2C_USA%29_7_%2819226621624%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://wyomingdinosaurcenter.org/","wikiUrl":"https://en.wikipedia.org/wiki/Wind_River_Canyon"},"ponderosa":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Payette_Lake_North_Shore_Sunrise.jpg/500px-Payette_Lake_North_Shore_Sunrise.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parksandrecreation.idaho.gov/parks/ponderosa/","wikiUrl":"https://en.wikipedia.org/wiki/Ponderosa_State_Park"},"steamboat":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Dry_Falls_%28Washington%29.jpg/500px-Dry_Falls_%28Washington%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/steamboat-rock-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Dry_Falls"},"seeley":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Seeley_Lake_Montana_20130716_04.JPG/500px-Seeley_Lake_Montana_20130716_04.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/recarea/lolo/recarea/?recid=10290","wikiUrl":"https://en.wikipedia.org/wiki/Seeley_Lake,_Montana"},"teton":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Barns_grand_tetons.jpg/500px-Barns_grand_tetons.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/grte/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Grand_Teton_National_Park"},"tongue_river":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Bighorn_Canyon_North_District_Snow.jpg/500px-Bighorn_Canyon_North_District_Snow.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/bica/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Bighorn_Canyon_National_Recreation_Area"},"lewis_clark":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Lewis_and_clark_caverns.jpg/500px-Lewis_and_clark_caverns.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://fwp.mt.gov/stateparks/lewis-and-clark-caverns","wikiUrl":"https://en.wikipedia.org/wiki/Lewis_and_Clark_Caverns"},"riverside_spokane":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Bowl_and_Pitcher.jpg/500px-Bowl_and_Pitcher.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/riverside-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Riverside_State_Park"},"deception_pass":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Deception_Pass_Bridge_03.jpg/500px-Deception_Pass_Bridge_03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/deception-pass-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Deception_Pass"},"cody":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Cody-Buffalo_Bill_Center_of_the_West_11-09-2014_17-51-32.JPG/500px-Cody-Buffalo_Bill_Center_of_the_West_11-09-2014_17-51-32.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://centerofthewest.org/","wikiUrl":"https://en.wikipedia.org/wiki/Buffalo_Bill_Center_of_the_West"},"bruneau":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Bruneau_sand_dunes.jpg/500px-Bruneau_sand_dunes.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parksandrecreation.idaho.gov/parks/bruneau-dunes/","wikiUrl":"https://en.wikipedia.org/wiki/Bruneau_Dunes_State_Park"},"wanapum":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/PetrifiedWoodGPFSP.jpg/500px-PetrifiedWoodGPFSP.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/ginkgo-petrified-forest-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Ginkgo_Petrified_Forest_State_Park"},"fort_worden":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/BIG_LEAF_MAPLES_HOH.jpg/500px-BIG_LEAF_MAPLES_HOH.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/fort-worden-historical-state-park","wikiUrl":"https://en.wikipedia.org/wiki/Hoh_Rainforest"},"whitefish":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Whitefish_Lake_from_State_Beach_to_Whitefish_Mountain_Resort_Autumn_Courtesy_of_Mike_Koopal.jpg/500px-Whitefish_Lake_from_State_Beach_to_Whitefish_Mountain_Resort_Autumn_Courtesy_of_Mike_Koopal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://fwp.mt.gov/stateparks/whitefish-lake","wikiUrl":"https://en.wikipedia.org/wiki/Whitefish_Lake_(Montana)"},"fremont":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/WindRiverRangeWY.jpg/500px-WindRiverRangeWY.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/recarea/btnf/recarea/?recid=71625","wikiUrl":"https://en.wikipedia.org/wiki/Wind_River_Range"},"sawtooths":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Sawtooth_Range.JPG/500px-Sawtooth_Range.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.fs.usda.gov/sawtooth","wikiUrl":"https://en.wikipedia.org/wiki/Sawtooth_Range_(Idaho)"},"hells_gate":{"img":"https://upload.wikimedia.org/wikipedia/commons/3/36/OR_hells_canyon.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","officialUrl":"https://parksandrecreation.idaho.gov/parks/hells-gate/","wikiUrl":"https://en.wikipedia.org/wiki/Hells_Canyon"},"alta_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Cascade_Pass_and_Pelton_Basin.jpg/500px-Cascade_Pass_and_Pelton_Basin.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.wa.gov/find-parks/state-parks/alta-lake-state-park","wikiUrl":"https://en.wikipedia.org/wiki/North_Cascades_National_Park"},"waterton":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Watertonlake.jpg/500px-Watertonlake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://parks.canada.ca/pn-np/ab/waterton","wikiUrl":"https://en.wikipedia.org/wiki/Waterton_Lakes_National_Park"},"green_river":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Mineral-Bottom.jpg/500px-Mineral-Bottom.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.utah.gov/parks/green-river/","wikiUrl":"https://en.wikipedia.org/wiki/Green_River_(Colorado_River_tributary)"},"great_basin":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Prometheus_Wheeler.jpg/500px-Prometheus_Wheeler.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/grba/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Great_Basin_National_Park"},"crater_lake":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Crater_Lake_National_Park_%282023%29.jpg/500px-Crater_Lake_National_Park_%282023%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/crla/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Crater_Lake"},"hood_river":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Oregon_Mount_Hood_from_Trillium_Lake_2024.jpg/500px-Oregon_Mount_Hood_from_Trillium_Lake_2024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=118","wikiUrl":"https://en.wikipedia.org/wiki/Mount_Hood"},"flathead":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Flathead_Lake.jpeg/500px-Flathead_Lake.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://fwp.mt.gov/stateparks/flathead-lake-wayfarers","wikiUrl":"https://en.wikipedia.org/wiki/Flathead_Lake"},"leavenworth":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Front_St_westward_5849.jpg/500px-Front_St_westward_5849.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://leavenworth.org/","wikiUrl":"https://en.wikipedia.org/wiki/Leavenworth,_Washington"},"coeur_dalene":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Lakecoeurdalenebig.jpg/500px-Lakecoeurdalenebig.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.coeurdalene.org/","wikiUrl":"https://en.wikipedia.org/wiki/Lake_Coeur_d%27Alene"},"craters_moon":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/CratersDrone1.jpg/500px-CratersDrone1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/crmo/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Craters_of_the_Moon_National_Monument_and_Preserve"},"dinosaur_nm":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Dinosaur_National_Monument_Camarasaurus.jpg/500px-Dinosaur_National_Monument_Camarasaurus.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","officialUrl":"https://www.nps.gov/dino/index.htm","wikiUrl":"https://en.wikipedia.org/wiki/Dinosaur_National_Monument"}};
 
   function getCorridorOptions() {
     const out = { cr_to_van: [], banff_to_yell: [], yell_to_cr: [] };
@@ -3586,10 +3936,10 @@
         <div class="card" style="padding:0;overflow:hidden;">
           <div style="padding:14px 18px 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
             <div>
-              <h2 class="card-title">All 11 Clockwise Train-Synced Routes (Castle Rock Loop)</h2>
+              <h2 class="card-title">All ${evals.length} Clockwise Train-Synced Routes (Castle Rock Loop)</h2>
               <div class="card-subtitle">Click any route pill below to highlight its corridor (dashed segment = 2-day Vancouver &rarr; Banff Rocky Mountaineer Train Sync).</div>
             </div>
-            ${state.highlightedRoute ? `<button class="btn btn-sm" data-action="clear-highlight">Show All 11 Routes</button>` : ''}
+            ${state.highlightedRoute ? `<button class="btn btn-sm" data-action="clear-highlight">Show All ${evals.length} Routes</button>` : ''}
           </div>
           <div class="map-shell" style="border-radius:0;border-left:none;border-right:none;">
             ${mapToolbarHtml(state.basemap)}
@@ -3602,7 +3952,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Composite Route Leaderboard</h2>
-              <div class="card-subtitle">All 11 routes satisfy 29 nights total, Vancouver 7n, Banff 7n, Yellowstone 4–5n, and the 2-day Rocky Mountaineer Train Sync.</div>
+              <div class="card-subtitle">All ${evals.length} routes satisfy 29 nights total, Vancouver 7n, Banff 7n, Yellowstone 4–5n, and the 2-day Rocky Mountaineer Train Sync.</div>
             </div>
           </div>
           <div class="table-wrap">
@@ -4251,14 +4601,14 @@
         return cfg ? `<span class="badge" style="background:${cfg.color};color:#fff;padding:1px 6px;font-size:0.68rem">${cfg.icon} ${esc(cfg.label)}</span>` : '';
       }).join('');
 
-      const focusedSubwayHtml = `<div class="focused-subway-box">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      const focusedSubwayHtml = `<div class="focused-subway-box ${state.corridorSubwayMode === 'horizontal' ? 'subway-force-horizontal' : ''}" style="--rail-color:${selectedOpt.color}">
+        <div class="focused-subway-hdr">
           <div class="flex-wrap">
             <span class="route-dot" style="width:12px;height:12px;background:${selectedOpt.color}"></span>
             <strong style="font-size:0.96rem">${esc(selectedOpt.sourceRouteId)} Selected: ${esc(selectedOpt.label)}</strong>
             <span class="badge badge-forest">Pinned &#10003;</span>
           </div>
-          <div class="flex-wrap small">
+          <div class="focused-subway-metrics small">
             <span class="grade-pill ${selectedOpt.gradeClass}" style="font-size:0.78rem;padding:3px 9px">Drive Grade: ${esc(selectedOpt.driveGrade)} (${selectedOpt.driveScore}/100)</span>
             ${tip('Drive Grade combines travel time between stops (55%: avg leg H2H, max leg H2H, RED penalties) + total corridor distance vs. shortest realistic baseline (45%).')}
             <span class="badge badge-forest">Act ${selectedOpt.avgAct}/100</span>
@@ -4266,11 +4616,11 @@
             ${tip('Activity Variety rates how many distinct experience categories appear along this corridor without repetition (0-100).')}
           </div>
         </div>
-        <div class="subway-track" style="padding:10px 6px;overflow-x:auto;gap:6px;">
+        <div class="subway-track">
           <div class="subway-line" style="background:${selectedOpt.color};opacity:0.9"></div>
           ${focusedTrackItems.join('')}
         </div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+        <div class="focused-subway-footer">
           <div class="small muted">
             <strong>${selectedOpt.totalMiles.toLocaleString()} mi</strong> total &bull;
             <strong>${selectedOpt.totalH2H}h</strong> total H2H &bull;
@@ -4290,7 +4640,7 @@
           const dotSize = item.nights >= 3 ? 22 : (item.nights === 2 ? 19 : 16);
           const star = item.score >= 90 ? ' ★' : '';
           return `<div class="subway-node" title="${esc(item.stop.name)} (${item.nights}n): Score ${item.score} — ${esc(item.stop.whySpecial)}">
-            <div style="display:flex;align-items:center;gap:4px;">
+            <div style="display:flex;align-items:center;gap:6px;">
               <span class="subway-dot" style="width:${dotSize}px;height:${dotSize}px;background:${cat.color}">${cat.icon}</span>
               <span class="subway-node-label">${esc(item.stop.short)}</span>
             </div>
@@ -4298,9 +4648,9 @@
           </div>`;
         }).join('');
 
-        return `<div class="subway-row ${isSel ? 'selected' : ''}" data-action="select-corridor-opt" data-corridor="${activeKey}" data-opt="${opt.id}">
+        return `<div class="subway-row ${isSel ? 'selected' : ''} ${state.corridorSubwayMode === 'horizontal' ? 'subway-force-horizontal' : ''}" style="--rail-color:${opt.color}" data-action="select-corridor-opt" data-corridor="${activeKey}" data-opt="${opt.id}">
           <div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span class="route-dot" style="width:11px;height:11px;background:${opt.color}"></span>
               <strong style="font-size:0.86rem">${esc(opt.sourceRouteId)}</strong>
               <span class="grade-pill ${opt.gradeClass}">${esc(opt.driveGrade)} (${opt.driveScore})</span>
@@ -4314,7 +4664,7 @@
             ${nodes}
             <div class="subway-node anchor-node">${esc(opt.endLabel)}</div>
           </div>
-          <div style="text-align:right;">
+          <div class="subway-row-stats" style="text-align:right;">
             <div style="font-size:0.8rem;font-weight:700">${opt.totalMiles.toLocaleString()} mi &bull; ${opt.totalH2H}h</div>
             <div class="flex-wrap" style="justify-content:flex-end;margin-top:3px;">
               <span class="badge badge-forest">Act ${opt.avgAct}</span>
@@ -4439,13 +4789,14 @@
       return `
         <div class="corridor-tabs">${tabCards}</div>
 
-        <div class="card">
+        <div class="card ${state.corridorSubwayMode === 'vertical' ? 'subway-vertical' : ''}">
           <div class="card-header">
             <div>
               <h2 class="card-title">Corridor Route Selector &amp; Subway Map — ${esc(meta[activeKey].title)}</h2>
               <div class="card-subtitle">Click any corridor number below to view its leg-by-leg Subway Map, Drive Grade, Activity Score &amp; Variety Rating directly underneath.</div>
             </div>
             <div class="flex-wrap">
+              <button class="btn btn-sm ${state.corridorSubwayMode === 'vertical' ? 'btn-active' : ''}" data-action="toggle-subway-layout" title="Switch Subway Map between Vertical Rail (ideal for portrait/mobile) and Horizontal Track">${state.corridorSubwayMode === 'vertical' ? '&#8597; Vertical Rail' : '&#8596; Auto / Horiz'}</button>
               <button class="btn btn-sm ${state.corridorShowAllSubway ? 'btn-active' : ''}" data-action="toggle-all-subway">${state.corridorShowAllSubway ? 'Hide' : 'Compare'} All ${options.length} Branches</button>
               ${state.corridorShowAllSubway ? `
                 <button class="btn btn-sm ${sortKey === 'drive' ? 'btn-active' : ''}" data-action="set-corridor-sort" data-sort="drive">Sort: Drive Grade</button>
@@ -4608,6 +4959,7 @@
     },
     corridorGalleryMode: 'selected', // 'selected' | 'bonus' | 'all'
     corridorShowAllSubway: false,
+    corridorSubwayMode: 'auto', // 'auto' (vertical on <=768px) | 'vertical'
     corridorSortBy: 'drive', // 'drive' | 'act' | 'variety'
     actCatFilter: 'all',
     actSortBy: 'act',
@@ -4646,7 +4998,7 @@
 
     const pillsEl = document.getElementById('routePills');
     const allActive = !AppState.selectedRoute && AppState.tab !== 'campgrounds';
-    let html = `<button class="route-pill ${allActive ? 'active' : ''}" data-action="select-all-routes">All 11 Routes</button>`;
+    let html = `<button class="route-pill ${allActive ? 'active' : ''}" data-action="select-all-routes">All ${EVALS.length} Routes</button>`;
     html += EVALS.map(ev => {
       const isAct = AppState.selectedRoute === ev.id && AppState.tab !== 'campgrounds';
       return `<button class="route-pill ${isAct ? 'active' : ''}" data-action="select-route" data-route="${ev.id}">
@@ -4843,6 +5195,10 @@
         setState({ corridorShowAllSubway: !AppState.corridorShowAllSubway });
         break;
       }
+      case 'toggle-subway-layout': {
+        setState({ corridorSubwayMode: AppState.corridorSubwayMode === 'vertical' ? 'auto' : 'vertical' });
+        break;
+      }
       case 'set-corridor-sort': {
         const sb = target.getAttribute('data-sort');
         setState({ corridorSortBy: sb, corridorShowAllSubway: true });
@@ -5016,7 +5372,7 @@
           if (yelN < 4) errs.push(`${ev.id} yell=${yelN}`);
         }
         upsert(1, 'Group A', '29-Night & Anchor Minimums', errs.length === 0 ? 'PASS' : 'FAIL',
-          errs.length === 0 ? 'All 11 routes = 29n with Vancouver >=7n, Banff >=7n, Yellowstone >=4n.' : errs.join('; '));
+          errs.length === 0 ? `All ${EVALS.length} routes = 29n with Vancouver >=7n, Banff >=7n, Yellowstone >=4n.` : errs.join('; '));
       } catch (e) { upsert(1, 'Group A', '29-Night & Anchor Minimums', 'FAIL', e.message); }
 
       // Test 2: Rocky Mountaineer 2-Day Sync
@@ -5034,7 +5390,7 @@
           }
         }
         upsert(2, 'Group A', 'Rocky Mountaineer 2-Day Sync', errs.length === 0 ? 'PASS' : 'FAIL',
-          errs.length === 0 ? 'All 11 routes run clockwise Vancouver -> 1n Herald/Paul Lake -> Banff.' : errs.join('; '));
+          errs.length === 0 ? `All ${EVALS.length} routes run clockwise Vancouver -> 1n Herald/Paul Lake -> Banff.` : errs.join('; '));
       } catch (e) { upsert(2, 'Group A', 'Rocky Mountaineer 2-Day Sync', 'FAIL', e.message); }
 
       // Test 3: Driving H2H, Home Setup=0 & Penalties
@@ -5054,7 +5410,7 @@
         const r8Red = EVALS.find(e => e.id === 'R8').driving.redDays;
         if (r4Red !== 1 || r8Red !== 1) errs.push(`Expected R4/R8=1 RED, got R4=${r4Red}, R8=${r8Red}`);
         upsert(3, 'Group B', 'Driving H2H, Home Setup=0 & Penalties', errs.length === 0 ? 'PASS' : 'FAIL',
-          errs.length === 0 ? 'Verified H2H formula, setup=0 on all 11 home legs, RED/YEL thresholds, 0-100 bounds.' : errs.join('; '));
+          errs.length === 0 ? `Verified H2H formula, setup=0 on all ${EVALS.length} home legs, RED/YEL thresholds, 0-100 bounds.` : errs.join('; '));
       } catch (e) { upsert(3, 'Group B', 'Driving H2H, Home Setup=0 & Penalties', 'FAIL', e.message); }
 
       // Test 4: Stay-Duration Feasibility & Fixed Weights
@@ -5112,7 +5468,7 @@
           }
         }
         upsert(8, 'Group C', '100% Bidirectional Highway Corridor Coverage', missing.length === 0 ? 'PASS' : 'FAIL',
-          missing.length === 0 ? `${totalLegs}/${totalLegs} legs across R1–R11 resolve to multi-point highway corridors (>=3 pts).` : `Missing: ${missing.join(', ')}`);
+          missing.length === 0 ? `${totalLegs}/${totalLegs} legs across R1–R${EVALS.length} resolve to multi-point highway corridors (>=3 pts).` : `Missing: ${missing.join(', ')}`);
       } catch (e) { upsert(8, 'Group C', '100% Bidirectional Highway Corridor Coverage', 'FAIL', e.message); }
 
       // Test 9: Backup Campground Real GPS Check
