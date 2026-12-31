@@ -4223,29 +4223,38 @@
       ].join('');
 
       const filmstrips = enriched.map(({ ev, uniqCats, varietyScore }, idx) => {
-        const stops = ev.activities.evaluatedStops;
-        const tiles = stops.map(item => {
-          const st = item.stop;
+        const scoreByStop = {};
+        ev.activities.evaluatedStops.forEach(item => { scoreByStop[item.stopId] = item; });
+
+        const tiles = ev.legs.filter(l => l.nights > 0).map(leg => {
+          const st = Data.getAnyStop(leg.to);
+          if (!st) return '';
           const cat = Config.CATEGORIES[st.category] || Config.CATEGORIES['Alpine/Lake'];
-          const med = (Data.STOP_MEDIA && Data.STOP_MEDIA[st.id]) || {};
-          const widthPx = item.nights >= 4 ? 235 : (item.nights === 3 ? 205 : (item.nights === 2 ? 175 : 138));
-          const dimmed = catFilter !== 'all' && st.category !== catFilter;
-          const star = item.score >= 90 ? ' ★' : '';
+          const med = st.media || (Data.STOP_MEDIA && Data.STOP_MEDIA[st.id]) || {};
+          const evalItem = scoreByStop[st.id];
+          const isAnc = !!st.isAnchor;
+          const widthPx = isAnc ? 210 : (leg.nights >= 4 ? 235 : (leg.nights === 3 ? 205 : (leg.nights === 2 ? 175 : 138)));
+          const dimmed = catFilter !== 'all' && !isAnc && st.category !== catFilter;
+          const star = evalItem && evalItem.score >= 90 ? ' ★' : '';
           const href = med.wikiUrl || med.officialUrl || MapEngine.buildPlaceUrl(st.lat, st.lng);
           const imgTag = med.img
             ? `<img src="${esc(med.img)}" alt="${esc(st.name)}" loading="lazy" onerror="this.style.display='none';" />`
             : '';
+          const topLeftLabel = isAnc ? '&#9875; Anchor' : (st.isTrainSync ? '&#128646; Sync' : `${cat.icon} ${esc(cat.label.split(' ')[0])}`);
+          const topLeftBg = isAnc ? '#1f4d3a' : (st.isTrainSync ? '#c98a14' : cat.color);
+          const topRightLabel = isAnc ? `${leg.nights}n Hub` : `${evalItem ? evalItem.score : ''}${star}`;
+          const subLabel = isAnc ? `${leg.nights}n &bull; Mandatory Anchor` : `${leg.nights}n &bull; ${esc(evalItem ? evalItem.feasibility.short : '')}`;
 
-          return `<a class="postcard-tile ${dimmed ? 'dimmed-cat' : ''}" style="width:${widthPx}px" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(st.name)} (${item.nights}n — ${item.feasibility.label}): ${esc(st.whySpecial)} (Click to open Wikipedia Guide)">
+          return `<a class="postcard-tile ${dimmed ? 'dimmed-cat' : ''}" style="width:${widthPx}px;${isAnc ? 'border:2px solid #1f4d3a;' : ''}" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(st.name)} (${leg.nights}n): ${esc(st.whySpecial)} (Click to open Wikipedia Guide)">
             ${imgTag}
             <div class="postcard-grad"></div>
             <div class="postcard-top">
-              <span class="postcard-cat" style="background:${cat.color}">${cat.icon} ${esc(st.isTrainSync ? 'Sync' : cat.label.split(' ')[0])}</span>
-              <span class="postcard-score">${item.score}${star}</span>
+              <span class="postcard-cat" style="background:${topLeftBg}">${topLeftLabel}</span>
+              <span class="postcard-score">${topRightLabel}</span>
             </div>
             <div class="postcard-bottom">
               <div class="postcard-title">${esc(st.short)}</div>
-              <div class="postcard-sub">${item.nights}n &bull; ${esc(item.feasibility.short)}</div>
+              <div class="postcard-sub">${subLabel}</div>
             </div>
           </a>`;
         }).join('');
