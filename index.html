@@ -4551,11 +4551,18 @@
         </div>`;
       }).join('');
 
-      // Stop-by-stop Campground Deep-Dive + expandable backup drawer
+      // Stop-by-stop Campground Deep-Dive + photos + expandable backup drawer
       const cgCards = ev.campgrounds.stopScores.map((item, idx) => {
         const st = item.stop;
         const backups = Data.BACKUPS[st.id] || [];
         const isOpen = !!state.openDrawers[st.id];
+        const cat = Config.CATEGORIES[st.category] || Config.CATEGORIES['Alpine/Lake'];
+        const med = st.media || (Data.STOP_MEDIA && Data.STOP_MEDIA[st.id]) || {};
+        const imgHtml = med.img
+          ? `<img src="${esc(med.img)}" alt="${esc(st.cgName)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+             <div class="photo-fallback" style="display:none;background:linear-gradient(135deg,${cat.color} 0%,#1e2923 100%)">&#9978;</div>`
+          : `<div class="photo-fallback" style="background:linear-gradient(135deg,${cat.color} 0%,#1e2923 100%)">&#9978;</div>`;
+
         const bkList = backups.map(b => {
           const dist = Scoring.haversineMiles(st.lat, st.lng, b.lat, b.lng).toFixed(1);
           const sc = Scoring.calcLocalCampgroundScore(b);
@@ -4565,27 +4572,33 @@
           </div>`;
         }).join('');
 
-        return `<div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;background:#fff;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
-            <div>
-              <strong>#${idx + 1} ${esc(st.cgName)}</strong> <span class="muted small">(${esc(st.short)} &bull; ${item.nights}n)</span>
+        return `<div class="photo-card">
+          <div class="photo-card-media" style="height:142px;">
+            ${imgHtml}
+            <span class="badge photo-badge-tl" style="background:#1f4d3a;color:#fff">#${idx + 1} &bull; ${item.nights}n &bull; ${esc(st.hookups)}</span>
+            <span class="photo-badge-tr">Camp ${item.score}/100</span>
+          </div>
+          <div class="photo-card-body">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+              <div>
+                <strong>${esc(st.cgName)}</strong> <span class="muted small">(${esc(st.short)})</span>
+              </div>
+              <div class="flex-wrap">
+                ${riskBadge(st.bookingRisk)}
+              </div>
             </div>
-            <div class="flex-wrap">
-              <span class="badge badge-forest">Route Score ${item.score}</span>
-              <span class="badge badge-slate">${esc(st.hookups)}</span>
-              ${riskBadge(st.bookingRisk)}
+            <div class="small muted">
+              Naturalness <strong>${st.naturalness}</strong> &bull; Electric: <strong>${st.electric ? '30/50A Yes' : 'No'}</strong> &bull; Backups: <strong>${item.backupCount}</strong> &bull; Window: ${esc(st.bookingWindow)}
             </div>
+            <div class="small">${esc(st.rigNotes)}</div>
+            <div class="photo-card-links">
+              <button class="btn btn-sm" data-action="toggle-drawer" data-stop="${st.id}">${isOpen ? 'Hide' : 'Compare'} Backups (${backups.length})</button>
+              <button class="btn btn-sm btn-primary" data-action="jump-camp-stop" data-route="${ev.id}" data-stop="${st.id}">Page 3 Map &rarr;</button>
+              ${med.officialUrl ? `<a class="btn btn-sm" href="${esc(med.officialUrl)}" target="_blank" rel="noopener">Park Site &#8599;</a>` : ''}
+              <a class="btn btn-sm" href="${MapEngine.buildPlaceUrl(st.lat, st.lng)}" target="_blank" rel="noopener">Google Maps &#8599;</a>
+            </div>
+            ${isOpen ? `<div class="backup-drawer">${bkList}</div>` : ''}
           </div>
-          <div class="small muted mt-8">
-            Naturalness <strong>${st.naturalness}</strong> &bull; Electric: <strong>${st.electric ? '30/50A Yes' : 'No'}</strong> &bull; Backups: <strong>${item.backupCount}</strong> &bull; Window: ${esc(st.bookingWindow)}
-          </div>
-          <div class="small mt-8">${esc(st.rigNotes)}</div>
-          <div class="flex-wrap mt-8">
-            <button class="btn btn-sm" data-action="toggle-drawer" data-stop="${st.id}">${isOpen ? 'Hide' : 'Compare'} Local Backups (${backups.length})</button>
-            <button class="btn btn-sm btn-primary" data-action="jump-camp-stop" data-route="${ev.id}" data-stop="${st.id}">Evaluate on Page 3 Map &rarr;</button>
-            <a class="btn btn-sm" href="${MapEngine.buildPlaceUrl(st.lat, st.lng)}" target="_blank" rel="noopener">Google Maps &#8599;</a>
-          </div>
-          ${isOpen ? `<div class="backup-drawer">${bkList}</div>` : ''}
         </div>`;
       }).join('');
 
