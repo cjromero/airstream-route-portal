@@ -550,8 +550,126 @@
     align-items: center;
     margin-bottom: 9px;
   }
-  @media (max-width: 720px) {
+  .bar-row.stop-dist-row {
+    margin-bottom: 10px;
+  }
+  .dist-row-head {
+    display: contents;
+  }
+  @media (min-width: 769px) {
+    .bar-row.stop-dist-row .bar-label { grid-column: 1; grid-row: 1; }
+    .bar-row.stop-dist-row .dist-bar-wrap { grid-column: 2; grid-row: 1; }
+    .bar-row.stop-dist-row .score-num { grid-column: 3; grid-row: 1; text-align: right; }
+  }
+  .dist-bar-wrap {
+    min-width: 0;
+  }
+  .dist-bar-wrap .stacked-track {
+    cursor: pointer;
+    transition: box-shadow 0.14s, border-color 0.14s;
+  }
+  .dist-bar-wrap .stacked-track:hover {
+    border-color: var(--forest);
+    box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.14);
+  }
+  .seg-short-lbl { display: none; }
+  .dist-meta-row {
+    display: none;
+  }
+  .dist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--border);
+  }
+  .dist-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .dist-chip-n {
+    background: rgba(0, 0, 0, 0.22);
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+  }
+  @media (max-width: 768px) {
     .bar-row { grid-template-columns: 1fr; gap: 4px; }
+    .bar-row.stop-dist-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .bar-row.stop-dist-row .dist-bar-wrap {
+      width: 100%;
+    }
+    .bar-row.stop-dist-row.dist-open {
+      border-color: var(--forest);
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .dist-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .dist-row-head .bar-label {
+      font-size: 0.82rem;
+      line-height: 1.25;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .dist-row-head .score-num {
+      flex-shrink: 0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .bar-row.stop-dist-row .stacked-track {
+      height: 26px;
+      border-radius: 7px;
+    }
+    .bar-row.stop-dist-row .seg {
+      padding: 0 1px;
+      font-size: 0.68rem;
+      letter-spacing: -0.02em;
+    }
+    .bar-row.stop-dist-row .seg-full-lbl { display: none; }
+    .bar-row.stop-dist-row .seg-short-lbl { display: inline; }
+    .dist-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+    .dist-toggle-cue {
+      color: var(--forest);
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
   }
   .bar-label {
     font-size: 0.8rem;
@@ -4105,22 +4223,49 @@
 
     /* ---------------- PAGE 1: DRIVING COMPARE ---------------- */
     function renderDrivingCompare(evals, state) {
+      const openMap = state.openDistRows || {};
+      const expandAll = !!state.distExpandAll;
       const stopDistRows = evals.map(ev => {
-        const segs = ev.legs.filter(l => l.nights > 0).map(l => {
+        const overnightLegs = ev.legs.filter(l => l.nights > 0);
+        const isOpen = expandAll || !!openMap[ev.id];
+        let count1n = 0, countMid = 0, countAnchor = 0;
+        const segs = overnightLegs.map(l => {
           const st = Data.getAnyStop(l.to);
           const pct = (l.nights / 29) * 100;
+          let bg = '#2d6a4f';
+          if (st.isTrainSync) { bg = '#c98a14'; }
+          else if (l.nights === 1) { bg = '#c85a32'; count1n++; }
+          else if (l.nights <= 3) { bg = '#2463a6'; countMid++; }
+          else { countAnchor++; }
+          const fullLbl = l.nights >= 2 ? `${esc(st.short.split(' ')[0])} ${l.nights}n` : `${l.nights}n`;
+          const shortLbl = l.nights >= 2 ? `${l.nights}n` : `${l.nights}`;
+          return `<div class="seg ${st.isTrainSync ? 'seg-train' : ''}" style="width:${pct.toFixed(2)}%;background-color:${bg}" title="${esc(st.name)}: ${l.nights}n"><span class="seg-full-lbl">${fullLbl}</span><span class="seg-short-lbl">${shortLbl}</span></div>`;
+        }).join('');
+
+        const chipsHtml = isOpen ? `<div class="dist-chips">${overnightLegs.map(l => {
+          const st = Data.getAnyStop(l.to);
           let bg = '#2d6a4f';
           if (st.isTrainSync) bg = '#c98a14';
           else if (l.nights === 1) bg = '#c85a32';
           else if (l.nights <= 3) bg = '#2463a6';
-          return `<div class="seg ${st.isTrainSync ? 'seg-train' : ''}" style="width:${pct.toFixed(2)}%;background-color:${bg}" title="${esc(st.name)}: ${l.nights}n">${l.nights >= 2 ? esc(st.short.split(' ')[0]) + ' ' + l.nights + 'n' : l.nights + 'n'}</div>`;
-        }).join('');
-        return `<div class="bar-row">
-          <div class="bar-label" data-action="select-route" data-route="${ev.id}">
-            <span class="route-dot" style="background:${Config.ROUTE_COLORS[ev.id]}"></span>${ev.id}: ${esc(ev.route.shortName)}
+          return `<span class="dist-chip ${st.isTrainSync ? 'seg-train' : ''}" style="background-color:${bg}">${esc(st.short)}<span class="dist-chip-n">${l.nights}n</span></span>`;
+        }).join('')}</div>` : '';
+
+        return `<div class="bar-row stop-dist-row ${isOpen ? 'dist-open' : ''}">
+          <div class="dist-row-head">
+            <div class="bar-label" data-action="select-route" data-route="${ev.id}">
+              <span class="route-dot" style="background:${Config.ROUTE_COLORS[ev.id]}"></span><span>${ev.id}: ${esc(ev.route.shortName)}</span>
+            </div>
+            <div class="score-num" style="color:${scoreColor(ev.driving.score)}">${ev.driving.score}/100</div>
           </div>
-          <div class="stacked-track">${segs}</div>
-          <div class="score-num" style="color:${scoreColor(ev.driving.score)}">${ev.driving.score}/100</div>
+          <div class="dist-bar-wrap">
+            <div class="stacked-track" data-action="toggle-dist-row" data-route="${ev.id}" title="Click to toggle stop-by-stop breakdown">${segs}</div>
+            <div class="dist-meta-row" data-action="toggle-dist-row" data-route="${ev.id}">
+              <span><strong>${count1n}&times;</strong> 1n transit &bull; <strong>${countMid}&times;</strong> 2–3n mid &bull; <strong>${countAnchor}&times;</strong> anchor</span>
+              <span class="dist-toggle-cue">${isOpen ? 'Hide stops &#9652;' : 'Stops &#9662;'}</span>
+            </div>
+            ${chipsHtml}
+          </div>
         </div>`;
       }).join('');
 
@@ -4152,6 +4297,7 @@
               <span class="badge" style="background:#2463a6;color:#fff">2–3n Mid-Stop</span>
               <span class="badge" style="background:#2d6a4f;color:#fff">4–7n Anchor</span>
               <span class="badge badge-train">1n Train Sync</span>
+              <button class="btn btn-sm ${expandAll ? 'btn-active' : ''}" data-action="toggle-dist-all">${expandAll ? 'Compact Bars' : 'Show All Stop Names'}</button>
             </div>
           </div>
           ${stopDistRows}
@@ -4518,8 +4664,18 @@
         </a>`;
       }).join('');
 
-      // Between-Anchor Activity Spotlight (upgraded with verified Wikipedia Photos & Links!)
-      const actCards = ev.activities.evaluatedStops.map(item => {
+      // All-Stop Activity Spotlight (includes anchors & 1n Train Sync in route order, with verified Wikipedia Photos & Links!)
+      const allSpotlightStops = ev.legs
+        .filter(l => l.nights > 0 && l.to !== 'home')
+        .map(l => {
+          const st = Data.getAnyStop(l.to);
+          if (!st) return null;
+          const res = Scoring.calcStopActivityScore(st, l.nights);
+          return { stopId: st.id, stop: st, nights: l.nights, score: res.score, feasibility: res.feasibility };
+        })
+        .filter(Boolean);
+
+      const actCards = allSpotlightStops.map(item => {
         const st = item.stop;
         const cat = Config.CATEGORIES[st.category] || Config.CATEGORIES['Alpine/Lake'];
         const med = st.media || (Data.STOP_MEDIA && Data.STOP_MEDIA[st.id]) || {};
@@ -4537,7 +4693,7 @@
           <div class="photo-card-body">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
               <strong>${esc(st.name)} (${item.nights}n)</strong>
-              ${st.isTrainSync ? '<span class="badge badge-train">Train Sync</span>' : ''}
+              ${st.isAnchor ? '<span class="badge badge-forest">Anchor</span>' : (st.isTrainSync ? '<span class="badge badge-train">Train Sync</span>' : '')}
             </div>
             <div class="flex-wrap small">
               <span class="badge badge-slate">${esc(item.feasibility.label)}</span>
@@ -4678,8 +4834,8 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Detailed Between-Anchor Activity Spotlight</h2>
-            <span class="small muted">Excludes shared Vancouver/Banff/Yellowstone anchors; includes 1n Train Sync</span>
+            <h2 class="card-title">Detailed All-Stop Activity Spotlight</h2>
+            <span class="small muted">All ${allSpotlightStops.length} overnight stops in route order (including Vancouver, Banff &amp; Yellowstone anchors; Route Activity Score compares between-anchor stops)</span>
           </div>
           <div class="photo-grid">${actCards}</div>
         </div>
@@ -5124,6 +5280,8 @@
     basemap: 'road',          // 'road' | 'terrain' | 'satellite'
     highlightedRoute: null,   // null | 'R1'..'R8' on Overview map
     openDrawers: {},          // stopId -> boolean in Single-Route mode
+    openDistRows: {},         // routeId -> boolean in Driving Stop-Length Distribution
+    distExpandAll: false,
     diagOpen: false
   };
 
@@ -5379,6 +5537,24 @@
       }
       case 'toggle-subway-layout': {
         setState({ corridorSubwayMode: AppState.corridorSubwayMode === 'vertical' ? 'auto' : 'vertical' });
+        break;
+      }
+      case 'toggle-dist-row': {
+        const rid = target.getAttribute('data-route');
+        const nextOpen = { ...(AppState.openDistRows || {}) };
+        if (AppState.distExpandAll) {
+          // If all were expanded, switch to individual mode with this one collapsed
+          EVALS.forEach(e => { nextOpen[e.id] = e.id !== rid; });
+          setState({ distExpandAll: false, openDistRows: nextOpen });
+        } else {
+          nextOpen[rid] = !nextOpen[rid];
+          setState({ openDistRows: nextOpen });
+        }
+        break;
+      }
+      case 'toggle-dist-all': {
+        const nextAll = !AppState.distExpandAll;
+        setState({ distExpandAll: nextAll, openDistRows: {} });
         break;
       }
       case 'set-corridor-sort': {
