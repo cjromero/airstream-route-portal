@@ -3890,28 +3890,51 @@
         return `<path d="${d}" fill="none" stroke="${isTrain ? '#d49617' : color}" stroke-width="${isTrain ? 3.2 : 2.6}" stroke-linecap="round" stroke-linejoin="round" ${isTrain ? 'stroke-dasharray="5 3"' : ''} />`;
       }).join('');
 
-      // Stop dots + key labels
+      // Stop dots + smart non-overlapping labels on ALL stops
       const dots = [];
       const labels = [];
-      const labeledIds = new Set(['home', 'van_fc', 'van_ge', 'banff_tm', 'banff_pm', 'yell_mad', 'leavenworth', 'coeur_dalene', 'glacier_sm', 'waterton']);
+      const labelCfg = {
+        home:         { txt: 'Castle Rock', dx: -6, dy: -5, a: 'end' },
+        van_fc:       { txt: 'Vancouver',   dx: 6,  dy: -3, a: 'start' },
+        van_ge:       { txt: 'Vancouver',   dx: 6,  dy: -3, a: 'start' },
+        herald:       { txt: 'Herald',      dx: 0,  dy: -7, a: 'middle' },
+        paul_lake:    { txt: 'Kamloops',    dx: -5, dy: -6, a: 'end' },
+        banff_tm:     { txt: 'Banff',       dx: 6,  dy: -4, a: 'start' },
+        banff_pm:     { txt: 'Banff',       dx: 6,  dy: -4, a: 'start' },
+        yell_mad:     { txt: 'Yellowstone', dx: -6, dy: 4,  a: 'end' },
+        leavenworth:  { txt: 'Leavenworth', dx: -6, dy: 8,  a: 'end' },
+        coeur_dalene: { txt: "Coeur d'Alene", dx: 6, dy: -4, a: 'start' },
+        glacier_sm:   { txt: 'Glacier',     dx: 6,  dy: 2,  a: 'start' },
+        waterton:     { txt: 'Waterton',    dx: 6,  dy: -2, a: 'start' },
+        whitefish:    { txt: 'Whitefish',   dx: -6, dy: -4, a: 'end' },
+        flathead:     { txt: 'Flathead',    dx: -6, dy: 6,  a: 'end' },
+        seeley:       { txt: 'Seeley Lk',   dx: -6, dy: 5,  a: 'end' },
+        tongue_river: { txt: 'Bighorn',     dx: 6,  dy: -2, a: 'start' },
+        lewis_clark:  { txt: 'L&C Caverns', dx: 6,  dy: 6,  a: 'start' },
+        bear_lake:    { txt: 'Bear Lk',     dx: -6, dy: 6,  a: 'end' },
+        ponderosa:    { txt: 'McCall',      dx: -6, dy: 5,  a: 'end' },
+        boysen:       { txt: 'Thermopolis', dx: 6,  dy: 3,  a: 'start' },
+        sinks:        { txt: 'Sinks Cyn',   dx: -6, dy: 6,  a: 'end' },
+        devils_tower: { txt: 'Devils Twr',  dx: -5, dy: -6, a: 'end' }
+      };
+
+      const drawnStopIds = new Set();
       ev.legs.forEach(leg => {
         const st = Data.getAnyStop(leg.to);
-        if (!st) return;
-        const cx = px(st.lng).toFixed(1);
-        const cy = py(st.lat).toFixed(1);
+        if (!st || drawnStopIds.has(st.id)) return;
+        drawnStopIds.add(st.id);
+        const cx = px(st.lng);
+        const cy = py(st.lat);
         const r = st.isHome ? 4.5 : (st.isAnchor ? 4.0 : (st.isTrainSync ? 3.5 : 3.2));
         const fill = st.isHome ? '#1e2923' : (st.isTrainSync ? '#c98a14' : (st.isAnchor ? '#1f4d3a' : color));
-        dots.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.3"><title>${esc(st.name)}${leg.nights ? ' (' + leg.nights + 'n)' : ''}</title></circle>`);
-        if (labeledIds.has(st.id)) {
-          const dx = st.id.startsWith('van_') ? 5 : (st.id === 'leavenworth' ? 5 : (st.id === 'home' ? -6 : 5));
-          const dy = st.id.startsWith('banff_') ? -5 : (st.id === 'home' ? -5 : 3);
-          const anchor = st.id === 'home' ? 'end' : 'start';
-          const shortLbl = st.id.startsWith('van_') ? 'Van' : (st.id.startsWith('banff_') ? 'Banff' : (st.id === 'yell_mad' ? 'Yell' : (st.id === 'coeur_dalene' ? 'CDA' : (st.id === 'leavenworth' ? 'Leav' : (st.id === 'glacier_sm' ? 'Glacier' : (st.id === 'home' ? 'CR' : st.short.split(' ')[0]))))));
-          labels.push(`<text x="${(+cx + dx).toFixed(1)}" y="${(+cy + dy).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="700" fill="#1e2923" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">${esc(shortLbl)}</text>`);
-        }
+        dots.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.3"><title>${esc(st.name)}${leg.nights ? ' (' + leg.nights + 'n)' : ''}</title></circle>`);
+        const cfg = labelCfg[st.id] || { txt: st.short.split(' ')[0], dx: 5, dy: 3, a: 'start' };
+        const lx = Math.max(6, Math.min(W - 6, cx + cfg.dx));
+        const ly = Math.max(11, Math.min(H - 5, cy + cfg.dy));
+        labels.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${cfg.a}" font-size="8" font-weight="700" fill="#1e2923" stroke="#ffffff" stroke-width="2.4" paint-order="stroke">${esc(cfg.txt)}</text>`);
       });
 
-      return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="186" style="display:block;border-radius:6px;" aria-label="${esc(ev.id)} individual route map">
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="196" style="display:block;border-radius:6px;" aria-label="${esc(ev.id)} individual route map">
         ${bgLines}
         ${routePaths}
         ${dots.join('')}
