@@ -3908,6 +3908,75 @@
       requestAnimationFrame(() => { try { map.invalidateSize(); } catch (e) {} });
     }
 
+    function mountCustomLoopPreview(containerId, customEval, basemapKey) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof L === 'undefined' || !customEval) return;
+
+      const map = L.map(el, {
+        center: [45.5, -114.5],
+        zoom: 5,
+        zoomControl: true,
+        scrollWheelZoom: false,
+        preferCanvas: false,
+        zoomAnimation: false
+      });
+      const item = { map, tileLayer: null, overlayLayer: null };
+      attachExtraBasemap(item, basemapKey || currentBasemap);
+      extraLocalMaps.push(item);
+
+      const allPts = [];
+      const vanIdx = customEval.legs.findIndex(l => Data.getAnyStop(l.to)?.anchorType === 'vancouver');
+      const banIdx = customEval.legs.findIndex(l => Data.getAnyStop(l.to)?.anchorType === 'banff');
+      const yelIdx = customEval.legs.findIndex(l => Data.getAnyStop(l.to)?.anchorType === 'yellowstone');
+
+      customEval.legs.forEach((leg, idx) => {
+        const fromSt = Data.getAnyStop(leg.from);
+        const toSt = Data.getAnyStop(leg.to);
+        if (!fromSt || !toSt) return;
+        const pts = Data.getCorridor(leg.from, leg.to) || [[fromSt.lat, fromSt.lng], [toSt.lat, toSt.lng]];
+        pts.forEach(p => allPts.push(p));
+
+        const isSync = idx > vanIdx && idx <= banIdx;
+        let color = '#1b7a58'; // Corridor A (Outbound)
+        if (isSync) color = '#c98a14'; // Train Sync
+        else if (idx > banIdx && idx <= yelIdx) color = '#2463a6'; // Corridor B (Banff->Yell)
+        else if (idx > yelIdx) color = '#c85a32'; // Corridor C (Yell->Home)
+
+        L.polyline(pts, {
+          color,
+          weight: isSync ? 4.5 : 4,
+          dashArray: isSync ? '8 6' : null,
+          opacity: 0.92
+        }).bindPopup(`<strong>Leg ${leg.index}: ${fromSt.short} &rarr; ${toSt.short}</strong><br>${leg.miles} mi &bull; ${leg.h2h.totalH2H}h H2H (${leg.h2h.alert})`).addTo(map);
+      });
+
+      createHomeMarker().addTo(map);
+
+      let stopNum = 0;
+      customEval.legs.forEach(leg => {
+        if (leg.nights === 0 || leg.to === 'home') return;
+        const st = Data.getAnyStop(leg.to);
+        if (!st) return;
+        stopNum++;
+        const bg = st.isAnchor ? '#1f4d3a' : (st.isTrainSync ? '#c98a14' : '#2463a6');
+        const size = st.isAnchor ? 26 : 22;
+        const icon = L.divIcon({
+          className: 'stop-num-icon',
+          html: `<div class="stop-num-pin" style="width:${size}px;height:${size}px;background:${bg};font-size:11px">${stopNum}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+        L.marker([st.lat, st.lng], { icon, zIndexOffset: 600 + stopNum })
+          .bindPopup(`<strong>#${stopNum}: ${st.name} (${leg.nights}n)</strong><br>&#9978; ${st.cgName || ''}<br><a href="${buildPlaceUrl(st.lat, st.lng)}" target="_blank" rel="noopener">Open in Google Maps &#8599;</a>`)
+          .addTo(map);
+      });
+
+      if (allPts.length > 0) {
+        map.fitBounds(L.latLngBounds(allPts).pad(0.08), { animate: false });
+      }
+      requestAnimationFrame(() => { try { map.invalidateSize(); } catch (e) {} });
+    }
+
     function mountCorridorMap(containerId, options, selectedOptId, basemapKey, onSelectOpt, onTilesLoaded) {
       const map = mountBase(containerId, basemapKey, onTilesLoaded);
       const selected = options.find(o => o.id === selectedOptId) || options[0];
@@ -4066,6 +4135,7 @@
       mountSingleRoute,
       mountLocalCampgrounds,
       mountExtraLocalCampground,
+      mountCustomLoopPreview,
       mountCorridorMap,
       buildPlaceUrl,
       buildDirUrl,
@@ -5257,36 +5327,53 @@
         </div>`;
       }).join('');
 
-      // 4. Live 3-Slot Mix-and-Match Custom Loop Composer
+      // 4. Live 3-Slot Mix-and-Match Custom Loop Composer + Full Total Route Preview
       const optA = corridorData.cr_to_van.find(o => o.id === state.corridorSelected.cr_to_van) || corridorData.cr_to_van[0];
       const optB = corridorData.banff_to_yell.find(o => o.id === state.corridorSelected.banff_to_yell) || corridorData.banff_to_yell[0];
       const optC = corridorData.yell_to_cr.find(o => o.id === state.corridorSelected.yell_to_cr) || corridorData.yell_to_cr[0];
       const yellN = state.customYellNights || 4;
-      // Fixed anchors: Vancouver 7n + Train Sync 1n (Herald 497 mi / 17.1h) + Banff 7n + Yellowstone (4 or 5n)
-      const fixedSyncMiles = 497;
-      const fixedSyncH2H = 17.1;
-      const totalCustomNights = optA.totalNights + 7 + 1 + 7 + optB.totalNights + yellN + optC.totalNights;
-      const totalCustomMiles = optA.totalMiles + fixedSyncMiles + optB.totalMiles + optC.totalMiles;
-      const totalCustomH2H = +(optA.totalH2H + fixedSyncH2H + optB.totalH2H + optC.totalH2H).toFixed(1);
-      const totalCustomRed = optA.redDays + optB.redDays + optC.redDays;
+      const customRouteObj = buildCustomLoopRoute(corridorData, state);
+      const customEval = Scoring.evaluateRoute(customRouteObj);
+
+      const totalCustomNights = customEval.totalNights;
+      const totalCustomMiles = customEval.driving.totalMiles;
+      const totalCustomH2H = customEval.driving.totalH2H;
+      const totalCustomRed = customEval.driving.redDays;
       const deltaN = totalCustomNights - 29;
       const budgetBadge = deltaN === 0
         ? '<span class="badge badge-grn">29 / 29 Nights — Exact Budget &#10003;</span>'
         : (deltaN > 0 ? `<span class="badge badge-red">${totalCustomNights} / 29 Nights (+${deltaN} over)</span>`
                       : `<span class="badge badge-yel">${totalCustomNights} / 29 Nights (${deltaN} spare)</span>`);
 
-      const customStopIds = [
-        'home',
-        ...optA.stops.map(s => s.stopId),
-        optA.legs[optA.legs.length - 1].to,
-        'herald',
-        optB.legs[0].from,
-        ...optB.stops.map(s => s.stopId),
-        'yell_mad',
-        ...optC.stops.map(s => s.stopId),
-        'home'
-      ];
+      const higherCount = (evals || []).filter(e => e.composite > customEval.composite).length;
+      const projRank = higherCount + 1;
+
+      const customStopIds = ['home', ...customEval.legs.map(l => l.to)];
       const customGoogleUrl = MapEngine.buildDirUrl(customStopIds);
+
+      const slotSelect = (key, list, currentId) => `<select data-action="change-corridor-slot" data-corridor="${key}" style="width:100%;margin-top:5px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:0.78rem;background:#fff;color:var(--ink);font-weight:600;">
+        ${list.map(o => `<option value="${esc(o.id)}" ${o.id === currentId ? 'selected' : ''}>${esc(o.sourceRouteId)}: ${esc(o.label)} (${o.totalNights}n · ${o.totalMiles} mi · Act ${o.avgAct})</option>`).join('')}
+      </select>`;
+
+      const customOvernightLegs = customEval.legs.filter(l => l.nights > 0);
+      const customDistSegs = customOvernightLegs.map(l => {
+        const st = Data.getAnyStop(l.to);
+        const pct = (l.nights / Math.max(1, totalCustomNights)) * 100;
+        let bg = '#2d6a4f';
+        if (st.isTrainSync) bg = '#c98a14';
+        else if (l.nights === 1) bg = '#c85a32';
+        else if (l.nights <= 3) bg = '#2463a6';
+        return `<div class="seg ${st.isTrainSync ? 'seg-train' : ''}" style="width:${pct.toFixed(2)}%;background-color:${bg}" title="${esc(st.name)}: ${l.nights}n">${l.nights >= 2 ? esc(st.short.split(' ')[0]) + ' ' + l.nights + 'n' : l.nights + 'n'}</div>`;
+      }).join('');
+
+      const customStopChips = customOvernightLegs.map((l, idx) => {
+        const st = Data.getAnyStop(l.to);
+        let bg = '#2d6a4f';
+        if (st.isTrainSync) bg = '#c98a14';
+        else if (l.nights === 1) bg = '#c85a32';
+        else if (l.nights <= 3) bg = '#2463a6';
+        return `<span class="dist-chip ${st.isTrainSync ? 'seg-train' : ''}" style="background-color:${bg}" title="${esc(st.name)} — ${esc(st.cgName || '')}">#${idx + 1} ${esc(st.short)}<span class="dist-chip-n">${l.nights}n</span></span>`;
+      }).join('');
 
       return `
         <div class="corridor-tabs">${tabCards}</div>
@@ -5347,52 +5434,64 @@
         <div class="composer-box">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
-              <h2 class="card-title">&#129513; 3-Slot Mix-and-Match Custom Loop Composer (Synced with Overall Routes)</h2>
-              <div class="small muted">Load any overall route (like <strong>R11</strong>) to start, swap any corridor above, and save your custom loop straight into the main portal!</div>
+              <h2 class="card-title">&#129513; Live Mix-and-Match Total Route Builder &amp; Preview</h2>
+              <div class="small muted">Pick any combination of Corridor A, B, and C below (or click any branch above) to preview the full 29-night loop, live scores, map, and pacing immediately!</div>
             </div>
             <div class="flex-wrap">
               ${budgetBadge}
-              <button class="btn btn-sm btn-primary" data-action="save-custom-loop">&#9733; Add Custom Loop to Overall Routes</button>
+              <button class="btn btn-sm btn-primary" data-action="save-custom-loop">&#9733; Save to Overall Routes &amp; Deep Dive</button>
               <a class="btn btn-sm" href="${customGoogleUrl}" target="_blank" rel="noopener">Google Maps &#8599;</a>
             </div>
           </div>
           <div class="flex-wrap small mt-8" style="padding:7px 10px;background:rgba(255,255,255,0.75);border-radius:6px;border:1px solid var(--border);">
-            <strong class="muted">Load Overall Route:</strong>
+            <strong class="muted">Quick-Load Starting Route:</strong>
             ${(evals || []).map(ev => `<button class="btn btn-sm ${ev.id === 'R11' ? 'btn-active' : ''}" style="padding:2px 8px" data-action="load-route-corridor" data-route="${ev.id}"><span class="route-dot" style="background:${Config.ROUTE_COLORS[ev.id] || '#2463a6'}"></span>${ev.id}${ev.id === 'R11' ? ' &#9733;' : ''}</button>`).join('')}
           </div>
           <div class="composer-slots">
             <div class="composer-slot">
-              <div class="small muted">Slot A: Castle Rock &rarr; Van</div>
-              <strong style="font-size:0.84rem">${esc(optA.sourceRouteId)}: ${esc(optA.label)}</strong>
-              <div class="small muted">${optA.totalNights}n &bull; ${optA.totalMiles.toLocaleString()} mi &bull; Act ${optA.avgAct}</div>
+              <div class="small muted" style="display:flex;justify-content:space-between;"><span><strong style="color:#1b7a58">&#9679;</strong> Slot A: Castle Rock &rarr; Van</span><span>${optA.totalNights}n &bull; ${optA.totalMiles} mi</span></div>
+              ${slotSelect('cr_to_van', corridorData.cr_to_van, optA.id)}
             </div>
             <div class="composer-slot">
-              <div class="small muted">Fixed Train Sync &amp; Anchors</div>
-              <strong style="font-size:0.84rem">Van 7n &rarr; Sync 1n &rarr; Banff 7n</strong>
-              <div class="small muted">15n &bull; 497 mi &bull; Yellowstone:
-                <button class="btn btn-sm ${yellN === 4 ? 'btn-active' : ''}" style="padding:1px 6px" data-action="set-custom-yell" data-nights="4">4n</button>
-                <button class="btn btn-sm ${yellN === 5 ? 'btn-active' : ''}" style="padding:1px 6px" data-action="set-custom-yell" data-nights="5">5n</button>
+              <div class="small muted"><strong style="color:#c98a14">&#9679;</strong> Fixed Anchors &amp; Train Sync</div>
+              <strong style="font-size:0.82rem;display:block;margin-top:4px;">Van 7n &rarr; Herald 1n &rarr; Banff 7n</strong>
+              <div class="small muted" style="margin-top:4px;">Yellowstone:
+                <button class="btn btn-sm ${yellN === 4 ? 'btn-active' : ''}" style="padding:1px 7px" data-action="set-custom-yell" data-nights="4">4n</button>
+                <button class="btn btn-sm ${yellN === 5 ? 'btn-active' : ''}" style="padding:1px 7px" data-action="set-custom-yell" data-nights="5">5n</button>
               </div>
             </div>
             <div class="composer-slot">
-              <div class="small muted">Slot B: Banff &rarr; Yellowstone</div>
-              <strong style="font-size:0.84rem">${esc(optB.sourceRouteId)}: ${esc(optB.label)}</strong>
-              <div class="small muted">${optB.totalNights}n &bull; ${optB.totalMiles.toLocaleString()} mi &bull; Act ${optB.avgAct}</div>
+              <div class="small muted" style="display:flex;justify-content:space-between;"><span><strong style="color:#2463a6">&#9679;</strong> Slot B: Banff &rarr; Yell</span><span>${optB.totalNights}n &bull; ${optB.totalMiles} mi</span></div>
+              ${slotSelect('banff_to_yell', corridorData.banff_to_yell, optB.id)}
             </div>
             <div class="composer-slot">
-              <div class="small muted">Slot C: Yellowstone &rarr; Home</div>
-              <strong style="font-size:0.84rem">${esc(optC.sourceRouteId)}: ${esc(optC.label)}</strong>
-              <div class="small muted">${optC.totalNights}n &bull; ${optC.totalMiles.toLocaleString()} mi &bull; Act ${optC.avgAct}</div>
+              <div class="small muted" style="display:flex;justify-content:space-between;"><span><strong style="color:#c85a32">&#9679;</strong> Slot C: Yell &rarr; Home</span><span>${optC.totalNights}n &bull; ${optC.totalMiles} mi</span></div>
+              ${slotSelect('yell_to_cr', corridorData.yell_to_cr, optC.id)}
             </div>
           </div>
-          <div class="flex-wrap small" style="justify-content:space-between;">
-            <div>
-              <strong>Custom Loop Totals:</strong>
-              ${totalCustomMiles.toLocaleString()} mi &bull;
-              ${totalCustomH2H}h H2H &bull;
-              ${totalCustomRed === 0 ? '<span class="badge badge-grn">0 RED</span>' : `<span class="badge badge-red">${totalCustomRed} RED</span>`}
+
+          <div class="gauge-grid" style="margin:12px 0;">
+            ${svgGauge(customEval.composite, 'Projected Composite', `Would rank #${projRank} of ${(evals || []).length + 1}`)}
+            ${svgGauge(customEval.driving.score, 'Driving Score', `${totalCustomMiles.toLocaleString()} mi · ${totalCustomH2H}h H2H`)}
+            ${svgGauge(customEval.activities.score, 'Activities Score', `${customEval.activities.evaluatedStops.length} between-anchor stops`)}
+            ${svgGauge(customEval.campgrounds.score, 'Campground Score', `45/20/20/15 night-weighted`)}
+          </div>
+
+          <div class="map-shell" style="margin-bottom:12px;">
+            <div id="customLoopMap" class="map-canvas local-map" style="height:310px;"></div>
+          </div>
+
+          <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+              <strong class="small">Full Mixed Loop Pacing (${totalCustomNights}n &bull; ${customEval.driving.moves} driving legs &bull; ${totalCustomMiles.toLocaleString()} mi &bull; ${totalCustomH2H}h H2H)</strong>
+              <div class="flex-wrap small">
+                ${totalCustomRed === 0 ? '<span class="badge badge-grn">0 RED</span>' : `<span class="badge badge-red">${totalCustomRed} RED</span>`}
+                <span class="badge badge-yel">${customEval.driving.yelDays} YEL</span>
+                <span class="badge badge-slate">Avg Diff ${customEval.driving.mileageWeightedAvgDiff}/5</span>
+              </div>
             </div>
-            <div class="muted">Tip: Click any metro line in Corridors A, B, or C above to swap slots instantly.</div>
+            <div class="stacked-track" style="height:24px;">${customDistSegs}</div>
+            <div class="dist-chips" style="margin-top:8px;">${customStopChips}</div>
           </div>
         </div>`;
     }
@@ -5430,6 +5529,29 @@
       </div>`;
     }
 
+    function buildCustomLoopRoute(corridorData, state, customId) {
+      const optA = corridorData.cr_to_van.find(o => o.id === state.corridorSelected.cr_to_van) || corridorData.cr_to_van[0];
+      const optB = corridorData.banff_to_yell.find(o => o.id === state.corridorSelected.banff_to_yell) || corridorData.banff_to_yell[0];
+      const optC = corridorData.yell_to_cr.find(o => o.id === state.corridorSelected.yell_to_cr) || corridorData.yell_to_cr[0];
+      const yellN = state.customYellNights || 4;
+      const banId = optB.legs[0].from;
+      const customLegs = [
+        ...optA.legs.map(l => ({ to: l.to, nights: l.nights, miles: l.miles, carHrs: l.carHrs, diff: l.diff, needsDump: !!l.needsDump, delayHrs: l.delayHrs || 0.2, roadNote: l.roadNote || 'Custom Corridor A' })),
+        { to: 'herald', nights: 1, miles: 266, carHrs: 4.4, diff: 2.8, needsDump: false, delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 (Train Sync Day 1)' },
+        { to: banId, nights: 7, miles: 231, carHrs: 4.1, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass (Train Sync Day 2)' },
+        ...optB.legs.map(l => ({ to: l.to, nights: l.to === 'yell_mad' ? yellN : l.nights, miles: l.miles, carHrs: l.carHrs, diff: l.diff, needsDump: !!l.needsDump, delayHrs: l.delayHrs || 0.25, roadNote: l.roadNote || 'Custom Corridor B' })),
+        ...optC.legs.map(l => ({ to: l.to, nights: l.nights, miles: l.miles, carHrs: l.carHrs, diff: l.diff, needsDump: !!l.needsDump, delayHrs: l.delayHrs || 0.25, roadNote: l.roadNote || 'Custom Corridor C' }))
+      ];
+      return {
+        id: customId || 'CUSTOM',
+        name: `Custom Mix (${optA.sourceRouteId} + ${optB.sourceRouteId} + ${optC.sourceRouteId})`,
+        shortName: `${optA.sourceRouteId} + ${optB.sourceRouteId} + ${optC.sourceRouteId}`,
+        syncType: 'Herald PP (266 / 231 mi even split)',
+        highlights: `Custom loop combining ${optA.label}, ${optB.label}, and ${optC.label}.`,
+        legs: customLegs
+      };
+    }
+
     return {
       renderOverview,
       renderDrivingCompare,
@@ -5437,7 +5559,8 @@
       renderCampgroundsCompare,
       renderCorridorExplorer,
       renderSingleRoute,
-      renderDiagnostics
+      renderDiagnostics,
+      buildCustomLoopRoute
     };
   })();
 
@@ -5579,6 +5702,10 @@
             AppState.corridorSelected[AppState.corridorKey] = optId;
             setState({});
           }, onMapTilesLoaded);
+          if (document.getElementById('customLoopMap')) {
+            const customEv = Scoring.evaluateRoute(Views.buildCustomLoopRoute(CORRIDORS, AppState));
+            MapEngine.mountCustomLoopPreview('customLoopMap', customEv, AppState.basemap);
+          }
         } else if (AppState.selectedRoute) {
           const ev = EVALS.find(e => e.id === AppState.selectedRoute) || EVALS[0];
           MapEngine.mountSingleRoute('portalMap', ev, AppState.basemap, onMapTilesLoaded);
@@ -5629,6 +5756,18 @@
         setState({ selectedRoute: val, campRoute: val, campStopId: firstStop, tab: 'overview' });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+    }
+  });
+
+  // Delegated change listener for Mix-and-Match Corridor dropdowns
+  document.addEventListener('change', (evt) => {
+    const sel = evt.target.closest('select[data-action="change-corridor-slot"]');
+    if (!sel) return;
+    const ck = sel.getAttribute('data-corridor');
+    const oid = sel.value;
+    if (ck && oid) {
+      AppState.corridorSelected[ck] = oid;
+      setState({ tab: 'corridors', selectedRoute: null });
     }
   });
 
