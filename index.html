@@ -1610,7 +1610,8 @@
       R15: '#3969a8',
       R16: '#a63a50',
       R17: '#0077b6',
-      R18: '#7c3aed'
+      R18: '#7c3aed',
+      R19: '#0284c7'
     },
     TILES: {
       google: {
@@ -2827,6 +2828,25 @@
         { to: 'yell_mad',    nights: 4, miles: 348, carHrs: 5.9, diff: 2.1, needsDump: true,  delayHrs: 0.25, roadNote: 'US-89 S -> I-15 S -> I-90 E -> US-191 S' },
         { to: 'sinks',       nights: 1, miles: 233, carHrs: 4.2, diff: 2.4, needsDump: true,  delayHrs: 0.20, roadNote: 'US-89 S -> Togwotee Pass -> Lander' },
         { to: 'home',        nights: 0, miles: 469, carHrs: 7.4, diff: 1.9, needsDump: false, delayHrs: 0.25, roadNote: 'US-287 S -> I-80 E -> I-25 S Home' }
+      ]
+    },
+    {
+      id: 'R19',
+      name: "R1-Style Split Loop: Bear Lake, McCall, Leavenworth & Coeur d'Alene",
+      shortName: "Bear Lk, McCall, Leavenworth & CDA",
+      syncType: 'Herald PP (266 / 231 mi even split)',
+      highlights: "Identical to R18's clean 10-move flow, swapping Glacier NP for Lake Coeur d'Alene boardwalk & Hiawatha bike trail (2n) on the Banff-to-Yellowstone return!",
+      legs: [
+        { to: 'bear_lake',    nights: 1, miles: 448, carHrs: 7.0, diff: 2.0, needsDump: false, delayHrs: 0.25, roadNote: 'I-25 N -> I-80 W -> UT-30 Bear Lake' },
+        { to: 'ponderosa',    nights: 3, miles: 366, carHrs: 6.2, diff: 2.6, needsDump: false, delayHrs: 0.20, roadNote: 'I-84 W -> ID-55 N Payette River Canyon to McCall' },
+        { to: 'leavenworth',  nights: 3, miles: 408, carHrs: 7.3, diff: 2.7, needsDump: false, delayHrs: 0.20, roadNote: 'US-95 N -> US-195 -> I-90 W -> US-2 Bavarian Leavenworth' },
+        { to: 'van_ge',       nights: 7, miles: 213, carHrs: 5.0, diff: 2.9, needsDump: false, delayHrs: 0.75, roadNote: 'US-2 Stevens Pass -> I-5 N -> Peace Arch Border' },
+        { to: 'herald',       nights: 1, miles: 266, carHrs: 4.4, diff: 2.8, needsDump: true,  delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 -> BC-1 E (Train Sync Day 1)' },
+        { to: 'banff_pm',     nights: 7, miles: 231, carHrs: 4.1, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass -> Bow Valley Pkwy (Train Sync Day 2)' },
+        { to: 'coeur_dalene', nights: 2, miles: 321, carHrs: 6.3, diff: 2.6, needsDump: true,  delayHrs: 0.55, roadNote: 'BC-93 S -> US-95 S via Sandpoint to Lake Coeur d\'Alene' },
+        { to: 'yell_mad',     nights: 4, miles: 443, carHrs: 7.2, diff: 2.3, needsDump: false, delayHrs: 0.25, roadNote: 'I-90 E via Lookout Pass & Missoula -> US-191 S' },
+        { to: 'sinks',        nights: 1, miles: 233, carHrs: 4.2, diff: 2.4, needsDump: true,  delayHrs: 0.20, roadNote: 'US-89 S -> Togwotee Pass -> Lander' },
+        { to: 'home',         nights: 0, miles: 469, carHrs: 7.4, diff: 1.9, needsDump: false, delayHrs: 0.25, roadNote: 'US-287 S -> I-80 E -> I-25 S Home' }
       ]
     }
   ];
@@ -4990,7 +5010,7 @@
 
   const AppState = {
     tab: 'overview',          // 'overview' | 'driving' | 'activities' | 'campgrounds' | 'corridors'
-    selectedRoute: null,      // null (All 18 Routes) | 'R1'..'R8' (Single-Route Deep Dive)
+    selectedRoute: null,      // null (All 19 Routes) | 'R1'..'R8' (Single-Route Deep Dive)
     campRoute: 'R1',          // active route on Page 3
     campStopId: 'bear_lake',  // active stop on Page 3
     campColorBy: 'score',     // 'score' | 'hookups' | 'booking' | 'naturalness'
@@ -5150,7 +5170,7 @@
       case 'set-tab': {
         const nextTab = target.getAttribute('data-tab');
         // Explicit Navigation State Rules:
-        // Overview, Driving, Activities -> always return to All 18 Routes comparison mode
+        // Overview, Driving, Activities -> always return to All 19 Routes comparison mode
         // Campgrounds Compare -> keep currently selected route active (default R1)
         if (nextTab === 'campgrounds') {
           const r = AppState.selectedRoute || AppState.campRoute || 'R1';
