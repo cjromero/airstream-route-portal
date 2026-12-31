@@ -1396,10 +1396,55 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Mobile-only route picker & vertical route cards */
+  .mobile-route-select {
+    display: none;
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface-alt);
+    border: 1.5px solid var(--forest);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+  }
+  .mobile-leaderboard-cards { display: none; }
+  .mobile-route-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--forest);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .mobile-route-card:active { background: var(--forest-bg); }
+  .mobile-route-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .mobile-route-scores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .mobile-score-box { font-size: 0.72rem; color: var(--ink-muted); font-weight: 600; }
+
   /* ============================================================================
    * VERTICAL MOBILE-FRIENDLY RESPONSIVE LAYOUT (<= 720px)
    * ========================================================================== */
   @media (max-width: 720px) {
+    .mobile-route-select { display: block; }
+    .control-bar .route-pills { display: none; }
+    .desktop-leaderboard-table { display: none; }
+    .mobile-leaderboard-cards { display: block; }
     html, body { font-size: 13.5px; }
 
     .portal-header { padding: 11px 12px 10px; }
@@ -1501,6 +1546,7 @@
   <div class="control-bar-inner">
     <div class="nav-tabs" id="navTabs"></div>
     <div class="route-pills" id="routePills"></div>
+    <select class="mobile-route-select" id="mobileRouteSelect" aria-label="Select Route"></select>
     <div class="weights-pill" title="Fixed Equal Weighting: 33% Driving Conditions / 33% Between-Anchor Activities / 34% Recommended Campgrounds">
       Fixed Weights: 33% Drive / 33% Act / 34% Camp
     </div>
@@ -3946,7 +3992,29 @@
       const legendItems = evals.map(ev => {
         const hi = state.highlightedRoute === ev.id;
         const dim = state.highlightedRoute && !hi;
-        return `<button class="legend-item ${hi ? 'highlighted' : ''} ${dim ? 'dimmed' : ''}" data-action="toggle-highlight" data-route="${ev.id}">
+        const mobileCards = sorted.map((ev, idx) => `
+        <div class="mobile-route-card" style="border-left-color:${Config.ROUTE_COLORS[ev.id] || '#1f4d3a'}" data-action="select-route" data-route="${ev.id}">
+          <div class="mobile-route-card-top">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-slate">#${idx + 1}</span>
+                <strong style="font-size:0.9rem;color:var(--ink)">${ev.id}: ${esc(ev.route.shortName)}</strong>
+              </div>
+              <div class="small muted" style="margin-top:3px;">${ev.driving.totalMiles.toLocaleString()} mi &bull; ${ev.driving.moves} moves &bull; ${ev.driving.totalH2H}h &bull; ${ev.driving.redDays === 0 ? '<span style="color:var(--grn);font-weight:700">0 RED</span>' : `<span style="color:var(--red);font-weight:700">${ev.driving.redDays} RED</span>`}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:1.1rem;font-weight:800;color:${scoreColor(ev.composite)};line-height:1.1">${ev.composite}</div>
+              <div style="font-size:0.64rem;color:var(--ink-muted);font-weight:700;text-transform:uppercase">Comp</div>
+            </div>
+          </div>
+          <div class="mobile-route-scores">
+            <div class="mobile-score-box">Drive ${scoreBar(ev.driving.score)}</div>
+            <div class="mobile-score-box">Activities ${scoreBar(ev.activities.score)}</div>
+            <div class="mobile-score-box">Camps ${scoreBar(ev.campgrounds.score)}</div>
+          </div>
+        </div>`).join('');
+
+      return `<button class="legend-item ${hi ? 'highlighted' : ''} ${dim ? 'dimmed' : ''}" data-action="toggle-highlight" data-route="${ev.id}">
           <span class="route-dot" style="background:${Config.ROUTE_COLORS[ev.id]}"></span>
           ${ev.id}: ${esc(ev.route.shortName)}
         </button>`;
@@ -4018,7 +4086,7 @@
               <div class="card-subtitle">All ${evals.length} routes satisfy 29 nights total, Vancouver 7n, Banff 7n, Yellowstone 4–5n, and the 2-day Rocky Mountaineer Train Sync.</div>
             </div>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap desktop-leaderboard-table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -4034,6 +4102,7 @@
               <tbody>${rows}</tbody>
             </table>
           </div>
+          <div class="mobile-leaderboard-cards">${mobileCards}</div>
         </div>`;
     }
 
@@ -5069,6 +5138,16 @@
       </button>`;
     }).join('');
     pillsEl.innerHTML = html;
+
+    const mobSel = document.getElementById('mobileRouteSelect');
+    if (mobSel) {
+      let optsHtml = `<option value="__ALL__" ${allActive ? 'selected' : ''}>Compare All ${EVALS.length} Routes (Leaderboard)</option>`;
+      optsHtml += EVALS.map(ev => {
+        const isSel = AppState.selectedRoute === ev.id && AppState.tab !== 'campgrounds';
+        return `<option value="${ev.id}" ${isSel ? 'selected' : ''}>${ev.id}: ${ev.route.shortName} (Comp ${ev.composite} · ${ev.driving.totalMiles.toLocaleString()} mi)</option>`;
+      }).join('');
+      mobSel.innerHTML = optsHtml;
+    }
   }
 
   function renderDiagnosticsDrawer() {
@@ -5159,6 +5238,21 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     logDiag('MapEngine', 'Exported KML for Google My Maps');
   }
+
+  // Mobile Route Jump Dropdown change listener
+  document.addEventListener('change', (evt) => {
+    if (evt.target && evt.target.id === 'mobileRouteSelect') {
+      const val = evt.target.value;
+      if (val === '__ALL__') {
+        setState({ selectedRoute: null, tab: AppState.tab === 'campgrounds' ? 'overview' : AppState.tab });
+      } else {
+        const ev = EVALS.find(e => e.id === val) || EVALS[0];
+        const firstStop = ev.legs.find(l => l.nights > 0).to;
+        setState({ selectedRoute: val, campRoute: val, campStopId: firstStop, tab: 'overview' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  });
 
   // Centralized Delegated Event Listener
   document.addEventListener('click', (evt) => {
