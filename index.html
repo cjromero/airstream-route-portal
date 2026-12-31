@@ -3908,21 +3908,10 @@
       requestAnimationFrame(() => { try { map.invalidateSize(); } catch (e) {} });
     }
 
-    function mountCustomLoopPreview(containerId, customEval, basemapKey) {
-      const el = document.getElementById(containerId);
-      if (!el || typeof L === 'undefined' || !customEval) return;
-
-      const map = L.map(el, {
-        center: [45.5, -114.5],
-        zoom: 5,
-        zoomControl: true,
-        scrollWheelZoom: false,
-        preferCanvas: false,
-        zoomAnimation: false
-      });
-      const item = { map, tileLayer: null, overlayLayer: null };
-      attachExtraBasemap(item, basemapKey || currentBasemap);
-      extraLocalMaps.push(item);
+    function mountCustomLoopPreview(containerId, customEval, basemapKey, onTilesLoaded) {
+      if (!customEval) return;
+      const map = mountBase(containerId, basemapKey || currentBasemap, onTilesLoaded);
+      activeContext = { mode: 'custom', routeId: customEval.id };
 
       const allPts = [];
       const vanIdx = customEval.legs.findIndex(l => Data.getAnyStop(l.to)?.anchorType === 'vancouver');
@@ -5461,66 +5450,11 @@
       }).join('');
 
       return `
-        <div class="corridor-tabs">${tabCards}</div>
-
-        <div class="card ${state.corridorSubwayMode === 'vertical' ? 'subway-vertical' : ''}">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Corridor Route Selector &amp; Subway Map — ${esc(meta[activeKey].title)}</h2>
-              <div class="card-subtitle">Click any corridor number below to view its leg-by-leg Subway Map, Drive Grade, Activity Score &amp; Variety Rating directly underneath.</div>
-            </div>
-            <div class="flex-wrap">
-              <button class="btn btn-sm ${state.corridorSubwayMode === 'vertical' ? 'btn-active' : ''}" data-action="toggle-subway-layout" title="Switch Subway Map between Vertical Rail (ideal for portrait/mobile) and Horizontal Track">${state.corridorSubwayMode === 'vertical' ? '&#8597; Vertical Rail' : '&#8596; Auto / Horiz'}</button>
-              <button class="btn btn-sm ${state.corridorShowAllSubway ? 'btn-active' : ''}" data-action="toggle-all-subway">${state.corridorShowAllSubway ? 'Hide' : 'Compare'} All ${options.length} Branches</button>
-              ${state.corridorShowAllSubway ? `
-                <button class="btn btn-sm ${sortKey === 'drive' ? 'btn-active' : ''}" data-action="set-corridor-sort" data-sort="drive">Sort: Drive Grade</button>
-                <button class="btn btn-sm ${sortKey === 'act' ? 'btn-active' : ''}" data-action="set-corridor-sort" data-sort="act">Sort: Activity</button>
-                <button class="btn btn-sm ${sortKey === 'variety' ? 'btn-active' : ''}" data-action="set-corridor-sort" data-sort="variety">Sort: Variety</button>
-              ` : ''}
-            </div>
-          </div>
-          <div class="corridor-pill-bar">
-            <span class="small muted" style="font-weight:700;margin-right:4px">Select Route (${options.length}):</span>
-            ${numPillsHtml}
-          </div>
-          ${focusedSubwayHtml}
-          ${subwayRows}
-        </div>
-
-        <div class="card" style="padding:0;overflow:hidden;">
-          <div style="padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);">
-            <div>
-              <strong>Corridor Map: ${esc(meta[activeKey].title)}</strong>
-              <span class="small muted" style="margin-left:6px">Showing ${options.length} realistic road-hugging highway branches (click any line to switch)</span>
-            </div>
-            <span class="badge badge-forest">Selected: ${esc(selectedOpt.sourceRouteId)} (${selectedOpt.totalMiles.toLocaleString()} mi &bull; ${selectedOpt.totalH2H}h H2H)</span>
-          </div>
-          <div class="map-shell" style="border-radius:0;border:none;">
-            ${mapToolbarHtml(state.basemap)}
-            <div id="portalMap" class="map-canvas local-map"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Stop Photos, Activities &amp; Official Links</h2>
-              <div class="card-subtitle">${state.corridorGalleryMode === 'all' ? `Browsing all ${cardsData.length} unique candidate stops (route + bonus) across ${meta[activeKey].title}, sorted by Activity Score.` : (state.corridorGalleryMode === 'bonus' ? `Showing ${bonusItems.length} bonus off-route candidate stops along ${meta[activeKey].title} (also plotted as '+' pins on the map above).` : `Showing stops along pinned ${selectedOpt.sourceRouteId} Branch (${selectedOpt.label}).`)}</div>
-            </div>
-            <div class="flex-wrap">
-              <button class="btn btn-sm ${state.corridorGalleryMode === 'selected' ? 'btn-active' : ''}" data-action="set-corridor-gallery" data-mode="selected">Pinned Branch (${selectedOpt.stops.length})</button>
-              <button class="btn btn-sm ${state.corridorGalleryMode === 'bonus' ? 'btn-active' : ''}" data-action="set-corridor-gallery" data-mode="bonus">&#10024; Bonus Options (+${bonusItems.length})</button>
-              <button class="btn btn-sm ${state.corridorGalleryMode === 'all' ? 'btn-active' : ''}" data-action="set-corridor-gallery" data-mode="all">All in Corridor</button>
-            </div>
-          </div>
-          <div class="photo-grid">${photoCardsHtml}</div>
-        </div>
-
         <div class="composer-box">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <h2 class="card-title">&#129513; Live Mix-and-Match Total Route Builder &amp; Preview</h2>
-              <div class="small muted">Pick any combination of Corridor A, B, and C below (or click any branch above) to preview the full 29-night loop, live scores, map, and pacing immediately!</div>
+              <div class="small muted">Pick any combination of Corridor A, B, and C below to preview the full 29-night loop, live scores, map, pacing, and stop-by-stop overview immediately!</div>
             </div>
             <div class="flex-wrap">
               ${budgetBadge}
@@ -5563,7 +5497,8 @@
           </div>
 
           <div class="map-shell" style="margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;">
-            <div id="customLoopMap" class="map-canvas local-map" style="height:310px;"></div>
+            ${mapToolbarHtml(state.basemap)}
+            <div id="portalMap" class="map-canvas single-map"></div>
           </div>
           <div class="summary-strip" style="margin-bottom:12px;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);background:#fff;">
             <span>Nights: <strong>${totalCustomNights}</strong></span>
@@ -5823,16 +5758,8 @@
             }
           }
         } else if (AppState.tab === 'corridors') {
-          const list = CORRIDORS[AppState.corridorKey] || [];
-          const selId = AppState.corridorSelected[AppState.corridorKey] || (list[0] && list[0].id);
-          MapEngine.mountCorridorMap('portalMap', list, selId, AppState.basemap, (optId) => {
-            AppState.corridorSelected[AppState.corridorKey] = optId;
-            setState({});
-          }, onMapTilesLoaded);
-          if (document.getElementById('customLoopMap')) {
-            const customEv = Scoring.evaluateRoute(Views.buildCustomLoopRoute(CORRIDORS, AppState));
-            MapEngine.mountCustomLoopPreview('customLoopMap', customEv, AppState.basemap);
-          }
+          const customEv = Scoring.evaluateRoute(Views.buildCustomLoopRoute(CORRIDORS, AppState));
+          MapEngine.mountCustomLoopPreview('portalMap', customEv, AppState.basemap, onMapTilesLoaded);
         } else if (AppState.selectedRoute) {
           const ev = EVALS.find(e => e.id === AppState.selectedRoute) || EVALS[0];
           MapEngine.mountSingleRoute('portalMap', ev, AppState.basemap, onMapTilesLoaded);
