@@ -3472,6 +3472,12 @@
         }
         activeMap = null;
       }
+      if (extraLocalMaps.length) {
+        extraLocalMaps.forEach(item => {
+          try { item.map.off(); item.map.remove(); } catch (e) {}
+        });
+        extraLocalMaps = [];
+      }
       activeTileLayer = null;
       activeOverlayLayer = null;
       offlineVectorGroup = null;
@@ -3555,9 +3561,25 @@
       offlineVectorGroup.addTo(activeMap);
     }
 
+    let extraLocalMaps = [];
+
+    function attachExtraBasemap(item, basemapKey) {
+      if (item.tileLayer) { item.map.removeLayer(item.tileLayer); item.tileLayer = null; }
+      if (item.overlayLayer) { item.map.removeLayer(item.overlayLayer); item.overlayLayer = null; }
+      if (pauseTileFetches || currentTier === 'offline') return;
+      const tierCfg = Config.TILES[currentTier][basemapKey || 'road'];
+      const opts = { maxZoom: tierCfg.maxZoom, attribution: tierCfg.attribution };
+      if (tierCfg.subdomains) opts.subdomains = tierCfg.subdomains;
+      item.tileLayer = L.tileLayer(tierCfg.url, opts).addTo(item.map);
+      if (tierCfg.overlayUrl) {
+        item.overlayLayer = L.tileLayer(tierCfg.overlayUrl, { maxZoom: tierCfg.maxZoom }).addTo(item.map);
+      }
+    }
+
     function setBasemap(basemapKey) {
       currentBasemap = basemapKey;
       if (activeMap) attachBasemap(basemapKey);
+      extraLocalMaps.forEach(item => attachExtraBasemap(item, basemapKey));
     }
 
     function createHomeMarker() {
@@ -3835,6 +3857,57 @@
       logDiag('MapEngine', `Mounted Local Campground map for ${stop.short} (${backups.length} backups)`);
     }
 
+    function mountExtraLocalCampground(containerId, stopId, colorBy, basemapKey) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof L === 'undefined') return;
+      const stop = Data.getAnyStop(stopId);
+      if (!stop) return;
+      const backups = Data.BACKUPS[stopId] || [];
+
+      const map = L.map(el, {
+        center: [stop.lat, stop.lng],
+        zoom: 10,
+        zoomControl: true,
+        scrollWheelZoom: false,
+        preferCanvas: false,
+        zoomAnimation: false
+      });
+      const item = { map, tileLayer: null, overlayLayer: null };
+      attachExtraBasemap(item, basemapKey || currentBasemap);
+      extraLocalMaps.push(item);
+
+      const pts = [[stop.lat, stop.lng]];
+      const topScore = Scoring.calcLocalCampgroundScore(stop);
+
+      backups.forEach((bk, idx) => {
+        pts.push([bk.lat, bk.lng]);
+        const distMi = Scoring.haversineMiles(stop.lat, stop.lng, bk.lat, bk.lng).toFixed(1);
+        const bkScore = Scoring.calcLocalCampgroundScore(bk);
+        const pinColor = colorForCampMetric(bk, colorBy);
+
+        L.polyline([[stop.lat, stop.lng], [bk.lat, bk.lng]], {
+          color: '#56635c', weight: 2, dashArray: '5 5', opacity: 0.7
+        }).addTo(map);
+
+        const icon = L.divIcon({
+          className: 'backup-div-icon',
+          html: `<div class="backup-pin" style="background:${pinColor}" title="${bk.name}">B${idx + 1}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        L.marker([bk.lat, bk.lng], { icon })
+          .bindPopup(`<strong>Backup B${idx + 1}: ${bk.name}</strong><br>Camp Score: <b>${bkScore}</b> &bull; ${distMi} mi from Top Pick<br>${bk.hookups} &bull; Booking: ${bk.bookingRisk}<br><a href="${buildPlaceUrl(bk.lat, bk.lng)}" target="_blank" rel="noopener">Open in Google Maps &#8599;</a>`)
+          .addTo(map);
+      });
+
+      const topPopup = `<strong>&#9733; Top Pick: ${stop.cgName}</strong><br>Camp Score: <b>${topScore}</b><br>${stop.hookups} &bull; Booking: ${stop.bookingRisk}<br><a href="${buildPlaceUrl(stop.lat, stop.lng)}" target="_blank" rel="noopener">Open in Google Maps &#8599;</a>`;
+      createTopPickMarker(stop.lat, stop.lng, stop.cgName, topPopup).addTo(map);
+
+      const bounds = L.latLngBounds(pts);
+      map.fitBounds(bounds.pad(0.28), { maxZoom: 12, animate: false });
+      requestAnimationFrame(() => { try { map.invalidateSize(); } catch (e) {} });
+    }
+
     function mountCorridorMap(containerId, options, selectedOptId, basemapKey, onSelectOpt, onTilesLoaded) {
       const map = mountBase(containerId, basemapKey, onTilesLoaded);
       const selected = options.find(o => o.id === selectedOptId) || options[0];
@@ -3992,6 +4065,7 @@
       applyHighlight,
       mountSingleRoute,
       mountLocalCampgrounds,
+      mountExtraLocalCampground,
       mountCorridorMap,
       buildPlaceUrl,
       buildDirUrl,
@@ -4637,6 +4711,7 @@
             <td class="small">${esc(c.rigNotes)}</td>
           </tr>`).join('');
 
+        const mapDivId = idx === 0 ? 'portalMap' : `campMap-${esc(stop.id)}`;
         return `<div class="card" id="camp-stop-${esc(stop.id)}" style="${isMapFocused ? 'border:2px solid var(--forest);' : ''}">
           <div class="card-header">
             <div>
@@ -4646,13 +4721,17 @@
                 ${stop.isAnchor ? '<span class="badge badge-forest">Anchor</span>' : ''}
                 ${stop.isTrainSync ? '<span class="badge badge-train">&#128646; Train Sync</span>' : ''}
               </div>
-              <div class="card-subtitle mt-4">&#9978; Top Pick: <strong>${esc(stop.cgName)}</strong> &bull; ${evaluatedBackups.length} local backup${evaluatedBackups.length === 1 ? '' : 's'} compared side-by-side</div>
+              <div class="card-subtitle mt-4">&#9978; Top Pick: <strong>${esc(stop.cgName)}</strong> &bull; ${evaluatedBackups.length} local backup${evaluatedBackups.length === 1 ? '' : 's'} mapped &amp; compared side-by-side</div>
             </div>
             <div class="flex-wrap">
-              <button class="btn btn-sm ${isMapFocused ? 'btn-active' : ''}" data-action="focus-camp-map" data-stop="${esc(stop.id)}">${isMapFocused ? '&#128205; Shown on Map Above' : '&#128205; View on Map Above &uarr;'}</button>
+              <a class="btn btn-sm" href="${MapEngine.buildPlaceUrl(stop.lat, stop.lng)}" target="_blank" rel="noopener">Open Area in Google Maps &#8599;</a>
             </div>
           </div>
           ${verdictHtml}
+          <div class="map-shell" style="margin-bottom:12px;">
+            ${idx === 0 ? mapToolbarHtml(state.basemap) : ''}
+            <div id="${mapDivId}" class="map-canvas local-map" style="height:260px;"></div>
+          </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -4680,27 +4759,22 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <h2 class="card-title">Route Campground Evaluator — ${esc(ev.id)}: ${esc(ev.route.shortName)}</h2>
-              <div class="card-subtitle">Select a route to scroll through all ${overnightLegs.length} overnight stops and compare each &#9733; Top Pick against its local backup campgrounds. Click any stop pill to jump straight to it.</div>
+              <div class="card-subtitle">Scroll through all ${overnightLegs.length} overnight stops to view each stop's local campground map and compare the &#9733; Top Pick against its backup campgrounds.</div>
             </div>
             <div class="route-pills">${routeBtns}</div>
           </div>
           <div class="stop-strip">${stopChips}</div>
-        </div>
-
-        <div class="card" id="campLocalMapCard" style="padding:0;overflow:hidden;">
-          <div style="padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);">
-            <div>
-              <strong>Local Area Map: ${esc(activeStop.name)} (${activeLeg.nights} nights) &mdash; &#9978; ${esc(activeStop.cgName)}</strong>
-              <span class="small muted" style="margin-left:6px">Real GPS positions + distance connectors (info only)</span>
-            </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
             <div class="flex-wrap">
-              <span class="small muted">Color backups by:</span>
+              <span class="small muted">Color backup pins by:</span>
               ${colorBtns}
             </div>
-          </div>
-          <div class="map-shell" style="border-radius:0;border:none;">
-            ${mapToolbarHtml(state.basemap)}
-            <div id="portalMap" class="map-canvas local-map"></div>
+            <div class="flex-wrap">
+              <span class="small muted">Map style:</span>
+              <button class="btn btn-sm ${state.basemap === 'road' ? 'btn-active' : ''}" data-action="set-basemap" data-basemap="road">Road</button>
+              <button class="btn btn-sm ${state.basemap === 'terrain' ? 'btn-active' : ''}" data-action="set-basemap" data-basemap="terrain">Terrain</button>
+              <button class="btn btn-sm ${state.basemap === 'satellite' ? 'btn-active' : ''}" data-action="set-basemap" data-basemap="satellite">Satellite</button>
+            </div>
           </div>
         </div>
 
@@ -5489,9 +5563,15 @@
         if (AppState.tab === 'campgrounds') {
           const ev = EVALS.find(e => e.id === AppState.campRoute) || EVALS[0];
           const overnightLegs = ev.legs.filter(l => l.nights > 0);
-          const stopId = overnightLegs.some(l => l.to === AppState.campStopId) ? AppState.campStopId : overnightLegs[0].to;
-          AppState.campStopId = stopId;
-          MapEngine.mountLocalCampgrounds('portalMap', stopId, AppState.campColorBy, AppState.basemap, onMapTilesLoaded);
+          if (overnightLegs.length > 0) {
+            const firstStopId = overnightLegs[0].to;
+            if (!overnightLegs.some(l => l.to === AppState.campStopId)) AppState.campStopId = firstStopId;
+            MapEngine.mountLocalCampgrounds('portalMap', firstStopId, AppState.campColorBy, AppState.basemap, onMapTilesLoaded);
+            for (let i = 1; i < overnightLegs.length; i++) {
+              const sid = overnightLegs[i].to;
+              MapEngine.mountExtraLocalCampground(`campMap-${sid}`, sid, AppState.campColorBy, AppState.basemap);
+            }
+          }
         } else if (AppState.tab === 'corridors') {
           const list = CORRIDORS[AppState.corridorKey] || [];
           const selId = AppState.corridorSelected[AppState.corridorKey] || (list[0] && list[0].id);
