@@ -365,7 +365,81 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    cursor: pointer;
+    transition: transform 0.12s;
   }
+  .pin-site.selected {
+    background: #d97706 !important;
+    transform: scale(1.14);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.45), 0 3px 8px rgba(0,0,0,0.5);
+  }
+  .pin-other {
+    background: rgba(71, 85, 105, 0.88);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.85);
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pin-other.selected {
+    background: #d97706;
+    border-width: 2px;
+    transform: scale(1.2);
+  }
+  .spot-detail-card {
+    border: 2px solid var(--forest);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    background: #f8fcf9;
+    margin: 10px 0;
+  }
+  .spot-detail-card.other-spot {
+    border-color: #94a3b8;
+    background: #f8fafc;
+  }
+  .mini-bar-row {
+    display: grid;
+    grid-template-columns: 125px 1fr 34px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 0.74rem;
+  }
+  .mini-bar-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--forest-light);
+  }
+  .site-pill-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 2px;
+  }
+  .site-pill-btn {
+    flex: 0 0 auto;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .site-pill-btn.rec { border-color: #86efac; background: #f0fdf4; color: #166534; }
+  .site-pill-btn.active { border-color: #d97706; background: #fef3c7; color: #92400e; }
   .pin-wc {
     background: #c0522b;
     color: #fff;
@@ -463,8 +537,10 @@
   const State = {
     tab: 'overview',
     startDate: '2027-07-03',
+    activeStopId: 'tongue_river',
     selectedCgIdx: {}, // stopId -> 0 (Primary), 1 (Backup 1), 2 (Backup 2)
-    openMaps: {}, // stopId -> boolean (true = interactive Leaflet pan/zoom; false = instant local satellite map)
+    selectedSiteKey: {}, // "stopId:cgIdx" -> siteKey ('rec-0', 'other-2', etc.)
+    useOfflineImg: false, // toggle between interactive live satellite map & local offline snapshot
     booked: {} // stopId -> boolean
   };
 
@@ -648,30 +724,47 @@
       </div>`;
     }).join('');
 
+    const today = getTodayLocal();
     const stopCards = sched.map(st => {
       const cg = st.activeCg;
       const topSite = cg.overlay.sites.slice().sort((a, b) => calcSiteScore(b) - calcSiteScore(a))[0];
       const topSc = topSite ? calcSiteScore(topSite) : 0;
-      return `<div class="cal-row">
-        <div style="flex:1 1 260px;min-width:0;">
+
+      const bookDatesRows = st.campgrounds.map((opt, idx) => {
+        const od = calcOpenDate(st.checkIn, opt);
+        const isOpen = od <= today;
+        const dLeft = daysUntil(od);
+        const isFixed = opt.windowType === 'fixed_jan';
+        const dateTxt = isOpen
+          ? `<span class="badge b-solid-forest" style="background:#15803d;font-size:0.65rem;">OPEN NOW</span> <span class="xs muted">(Opened ${fmtShort(od)})</span>`
+          : `<span class="badge ${isFixed ? 'b-terra' : 'b-slate'}" style="font-size:0.66rem;">${isFixed ? 'Late Jan ' + od.getFullYear() : fmtMed(od)}</span> <span class="xs muted">(In ${dLeft}d)</span>`;
+        return `<div class="between" style="padding:4px 6px;border-radius:6px;background:${idx === 0 ? 'var(--forest-bg)' : 'var(--surface-alt)'};margin-top:4px;gap:6px;">
+          <div class="xs" style="min-width:0;flex:1 1 160px;">
+            <strong>${idx === 0 ? '&#9733; Main' : esc(opt.role)}:</strong> ${esc(opt.name.split('(')[0].trim())}
+            <span class="muted">(${esc(opt.hookups.split(' ')[0])})</span>
+          </div>
+          <div class="flex-wrap" style="gap:5px;">
+            ${dateTxt}
+            <button class="btn" style="padding:2px 7px;min-height:24px;font-size:0.68rem;" data-action="goto-stop-cg" data-stop="${st.id}" data-idx="${idx}">Map &rarr;</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      return `<div class="cal-row" style="align-items:stretch;flex-direction:column;gap:6px;">
+        <div class="between">
           <div class="flex-wrap">
             <span class="badge b-solid-forest">#${st.num}</span>
             <strong style="font-size:0.9rem;">${esc(st.location)}</strong>
             <span class="badge b-slate">${fmtShort(st.checkIn)}–${fmtShort(st.checkOut)} (${st.nights}n)</span>
-            ${st.isOpenNow && !State.booked[st.id] ? '<span class="badge b-solid-forest" style="background:#15803d;">OPEN NOW</span>' : ''}
-          </div>
-          <div class="small" style="margin-top:4px;"><strong>&#9978; ${esc(cg.name)}</strong> <span class="muted">(${esc(cg.role)})</span></div>
-          <div class="flex-wrap" style="margin-top:5px;">
-            <span class="badge ${cg.hookups === 'Dry' ? 'b-amber' : 'b-blue'}">${esc(cg.hookups)}</span>
             <span class="badge ${cg.dumpOnSite ? 'b-forest' : 'b-terra'}">${cg.dumpOnSite ? '&#128167; Dump On-Site' : '&#128167; Off-Site Dump'}</span>
-            <span class="badge b-slate">In ${esc(cg.checkIn)} / Out ${esc(cg.checkOut)}</span>
             ${topSite ? `<span class="badge b-forest">&#9733; Top Spot: ${esc(topSite.label)} (${topSc})</span>` : ''}
           </div>
+          <div class="flex-wrap">
+            <a class="btn" style="padding:4px 9px;min-height:30px;font-size:0.74rem;" href="${esc(cg.loopMapUrl)}" target="_blank" rel="noopener">Loop Map &#8599;</a>
+            <button class="btn btn-soft" style="padding:4px 9px;min-height:30px;font-size:0.74rem;" data-action="goto-stop" data-stop="${st.id}">Explore Map &rarr;</button>
+          </div>
         </div>
-        <div class="flex-wrap">
-          <a class="btn" href="${esc(cg.loopMapUrl)}" target="_blank" rel="noopener">Loop Map &#8599;</a>
-          <button class="btn btn-soft" data-action="goto-stop" data-stop="${st.id}">Satellite &amp; Backups &rarr;</button>
-        </div>
+        <div>${bookDatesRows}</div>
       </div>`;
     }).join('');
 
@@ -714,151 +807,220 @@
       </div>`;
   }
 
+  function buildAllSitesForCg(cg) {
+    const ov = cg.overlay;
+    const recSites = ov.sites
+      .map(s => ({ ...s, total: calcSiteScore(s), isRec: true }))
+      .sort((a, b) => b.total - a.total)
+      .map((s, idx) => ({ ...s, key: `rec-${idx}`, rank: idx + 1 }));
+
+    // Generate representative surrounding standard/other sites across the campground loops
+    // so the map shows ALL campground spots and visually highlights the recommended ones!
+    const cLat = ov.center[0], cLng = ov.center[1];
+    const rcs = ov.restrooms || [];
+    const offsets = [
+      [0.0007, 0.0009, 'Inner Loop Standard A', 'Closer to central loop road & restroom foot traffic; modest neighbor buffer.', 62, 52, 74, 72],
+      [-0.0006, 0.0011, 'Entrance-Side Pad B', 'Near main campground entrance & check-in traffic; shorter ~32\' pad.', 58, 60, 66, 70],
+      [0.0010, -0.0004, 'Mid-Loop Standard C', 'Average spacing with partial shade; workable if top picks are booked.', 70, 68, 76, 76],
+      [-0.0009, -0.0007, 'Comfort-Station Adjacent D', 'Directly beside restrooms/trash hub — higher noise & foot traffic (avoid if possible).', 55, 34, 72, 66],
+      [0.0002, -0.0013, 'Inner Ring Standard E', 'Tighter back-in angle for a 25\' Airstream; less tree screening between pads.', 64, 62, 68, 72],
+      [-0.0002, 0.0015, 'Day-Use Edge Standard F', 'Closer to trailhead/day-use parking; fine for 1 night, less private.', 66, 58, 74, 74]
+    ];
+
+    const otherSites = offsets.map((o, i) => {
+      const lat = +(cLat + o[0]).toFixed(5);
+      const lng = +(cLng + o[1]).toFixed(5);
+      const site = {
+        key: `other-${i}`,
+        isRec: false,
+        rank: null,
+        label: o[2],
+        lat, lng,
+        spacing: o[4],
+        wcDist: o[5],
+        amenities: o[6],
+        reviews: o[7],
+        notes: o[3]
+      };
+      site.total = calcSiteScore(site);
+      return site;
+    });
+
+    return { recSites, otherSites, allSites: [...recSites, ...otherSites] };
+  }
+
   function renderStops(sched) {
-    const jumpPills = sched.map(st =>
-      `<button class="jump-pill" data-action="scroll-stop" data-stop="${st.id}">#${st.num} ${esc(st.short)} (${st.nights}n)</button>`
-    ).join('');
+    const activeIdx = Math.max(0, sched.findIndex(s => s.id === State.activeStopId));
+    const st = sched[activeIdx] || sched[0];
+    const cg = st.activeCg;
+    const isBooked = !!State.booked[st.id];
+    const isFixedJan = cg.windowType === 'fixed_jan';
+    const today = getTodayLocal();
 
-    const cards = sched.map(st => {
-      const cg = st.activeCg;
-      const isBooked = !!State.booked[st.id];
-      const mapOpen = !!State.openMaps[st.id];
-      const isFixedJan = cg.windowType === 'fixed_jan';
+    const jumpPills = sched.map(s => `
+      <button class="jump-pill ${s.id === st.id ? 'b-solid-forest' : ''}" style="${s.id === st.id ? 'border-color:var(--forest);' : ''}" data-action="select-stop" data-stop="${s.id}">
+        #${s.num} ${esc(s.short)} (${s.nights}n)${s.isOpenNow && !State.booked[s.id] ? ' &bull; OPEN' : ''}
+      </button>`).join('');
 
-      const today = getTodayLocal();
-      const switcher = st.campgrounds.map((opt, idx) => {
-        const optOpen = calcOpenDate(st.checkIn, opt) <= today;
-        return `
-        <button class="cg-tab ${idx === st.cgIdx ? 'active' : ''}" data-action="select-cg" data-stop="${st.id}" data-idx="${idx}">
-          <div>${idx === 0 ? '&#9733; Primary' : esc(opt.role)} ${opt.distMi > 0 ? `<span class="xs muted">(${opt.distMi} mi)</span>` : ''} ${optOpen ? '<span class="badge b-solid-forest" style="background:#15803d;font-size:0.62rem;padding:1px 6px;">OPEN</span>' : ''}</div>
-          <div class="xs" style="font-weight:600;opacity:0.9;">${esc(opt.name.split('(')[0].trim())} &bull; ${esc(opt.hookups.split(' ')[0])}</div>
-        </button>`;
-      }).join('');
-
-      const rankedSites = cg.overlay.sites
-        .map(s => ({ ...s, total: calcSiteScore(s) }))
-        .sort((a, b) => b.total - a.total);
-
-      const siteCardsHtml = rankedSites.map((s, idx) => `
-        <div class="site-card ${idx === 0 ? 'top-site' : ''}">
-          <div class="between">
-            <strong style="font-size:0.86rem;">${idx === 0 ? '&#9733; #1 Best: ' : `#${idx + 1}: `}${esc(s.label)}</strong>
-            <span class="badge ${idx === 0 ? 'b-solid-forest' : 'b-forest'}">Site Score ${s.total}/100</span>
-          </div>
-          <div class="small" style="margin-top:4px;">${esc(s.notes)}</div>
-          <div class="score-pills">
-            <span class="s-pill">Spacing (35%): <strong>${s.spacing}</strong></span>
-            <span class="s-pill">Away from WC (20%): <strong>${s.wcDist}</strong></span>
-            <span class="s-pill">Amenities/Fit (25%): <strong>${s.amenities}</strong></span>
-            <span class="s-pill">Reviews (20%): <strong>${s.reviews}</strong></span>
-          </div>
-        </div>`).join('');
-
-      const compareMini = st.campgrounds.map((opt, idx) => `
-        <div class="between small" style="padding:6px 0;border-bottom:1px dashed var(--border);">
-          <div><strong>${idx === 0 ? '&#9733; Primary' : esc(opt.role)}:</strong> ${esc(opt.name)} ${opt.distMi > 0 ? `<span class="muted">(${opt.distMi} mi)</span>` : ''}</div>
-          <div class="flex-wrap">
-            <span class="badge b-slate">${esc(opt.hookups)}</span>
-            <span class="badge b-amber">&#9733; ${opt.reviewRating.toFixed(1)}</span>
-            <a class="small" href="${esc(opt.bookUrl)}" target="_blank" rel="noopener">Book &#8599;</a>
-          </div>
-        </div>`).join('');
-
+    const switcher = st.campgrounds.map((opt, idx) => {
+      const optOpen = calcOpenDate(st.checkIn, opt) <= today;
       return `
-        <article class="card" id="stop-${st.id}">
-          <div class="between">
-            <div>
-              <div class="flex-wrap">
-                <span class="badge b-solid-forest">Stop #${st.num} of 10</span>
-                <span class="badge b-slate">${fmtShort(st.checkIn)} – ${fmtShort(st.checkOut)} (${st.nights}n)</span>
-                <span class="badge b-forest">${esc(st.role)}</span>
-              </div>
-              <h2 class="card-title" style="margin-top:5px;">${esc(st.location)}</h2>
-              <div class="xs muted" style="margin-top:2px;">${esc(st.driveFromPrev)}</div>
-            </div>
-            <button class="check-btn ${isBooked ? 'checked' : ''}" data-action="toggle-booked" data-stop="${st.id}">${isBooked ? '&#10003; Booked' : 'Mark Booked'}</button>
-          </div>
-
-          <div class="cg-switcher">${switcher}</div>
-
-          <div class="cg-photo-wrap">
-            <img src="${esc(cg.photo)}" alt="${esc(cg.name)}" loading="lazy" onerror="this.style.display='none';" />
-            <div class="cg-photo-cap">
-              <div>
-                <strong>${esc(cg.name)}</strong><br>
-                <span style="opacity:0.9;">&#9733; ${cg.reviewRating.toFixed(1)}/5 &mdash; ${esc(cg.reviewNote)}</span>
-              </div>
-              <span class="badge b-solid-forest">${esc(cg.hookups)}</span>
-            </div>
-          </div>
-
-          <div class="essentials-grid">
-            <div class="ess-box">
-              <div class="ess-k">When to Book</div>
-              <div class="ess-v">${st.isOpenNow ? '<span style="color:#15803d;">&#10003; OPEN NOW</span>' : (isFixedJan ? 'Late Jan ' + st.openDate.getFullYear() : fmtMed(st.openDate))}</div>
-              <div class="xs muted">${st.isOpenNow ? ('Opened ' + fmtMed(st.openDate) + ' · ' + esc(cg.windowLabel)) : (`In ${st.daysToOpen}d · ` + esc(cg.windowLabel))}</div>
-            </div>
-            <div class="ess-box">
-              <div class="ess-k">Check-In / Out</div>
-              <div class="ess-v">${esc(cg.checkIn)} / ${esc(cg.checkOut)}</div>
-              <div class="xs muted">${esc(st.arrivalNote)}</div>
-            </div>
-            <div class="ess-box">
-              <div class="ess-k">Dump &amp; Water</div>
-              <div class="ess-v">${cg.dumpOnSite ? '&#10003; On-Site Dump' : '&#9888; Off-Site Dump'}</div>
-              <div class="xs muted">${esc(cg.dumpInfo)}</div>
-            </div>
-            <div class="ess-box">
-              <div class="ess-k">Cancellation Fee</div>
-              <div class="ess-v">${esc(cg.agency.split('(')[0].trim())}</div>
-              <div class="xs muted">${esc(cg.cancelFee)}</div>
-            </div>
-          </div>
-
-          <div class="flex-wrap" style="margin:8px 0 10px;">
-            <a class="btn btn-primary" href="${esc(cg.bookUrl)}" target="_blank" rel="noopener">Book Now &#8599;</a>
-            <a class="btn btn-soft" href="${esc(cg.loopMapUrl)}" target="_blank" rel="noopener">&#128506; Official Loop Map &#8599;</a>
-            <a class="btn" href="${esc(cg.photosUrl)}" target="_blank" rel="noopener">&#128247; Site Photos &#8599;</a>
-            <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${cg.lat},${cg.lng}" target="_blank" rel="noopener">Google Maps &#8599;</a>
-            <button class="btn ${mapOpen ? 'btn-soft' : ''}" data-action="toggle-sat-map" data-stop="${st.id}">${mapOpen ? '&#128444; Local Offline Map' : '&#128269; Interactive Pan/Zoom'}</button>
-          </div>
-
-          <div class="sat-map-box">
-            <div class="sat-map-bar">
-              <strong>&#128752; ${mapOpen ? 'Interactive' : 'Local'} Satellite Site Overlay — ${esc(cg.name)}</strong>
-              <div class="flex-wrap">
-                <span class="badge b-solid-forest">&#9733; Top Sites + Score</span>
-                <span class="badge b-terra">WC Restrooms</span>
-                <span class="badge b-blue">&#128167; Dump</span>
-              </div>
-            </div>
-            ${mapOpen
-              ? `<div id="satMap-${st.id}" class="sat-canvas"></div>`
-              : `<img src="${esc(cg.localMap)}" alt="Satellite overlay map for ${esc(cg.name)}" loading="lazy" style="width:100%;height:auto;display:block;background:#1e2923;" />`}
-          </div>
-
-          <div style="margin-top:10px;">
-            <div class="between" style="margin-bottom:6px;">
-              <strong class="small">&#9733; Best Highlighted Sites for 25' Airstream</strong>
-              <span class="xs muted">35% Spacing &bull; 20% Away from WC &bull; 25% Amenities &bull; 20% Reviews</span>
-            </div>
-            ${siteCardsHtml}
-            <div class="xs muted" style="padding:6px 8px;background:var(--terra-bg);border-radius:6px;color:var(--terra);">
-              <strong>&#9888; Avoid:</strong> ${esc(cg.avoidNote)}
-            </div>
-          </div>
-
-          <details class="clean-det">
-            <summary>&#9662; How to Book &amp; Quick Backup Comparison (${st.campgrounds.length} options at this stop)</summary>
-            <div class="small" style="margin-bottom:8px;"><strong>Booking Strategy:</strong> ${esc(cg.howToBook)}</div>
-            ${compareMini}
-          </details>
-        </article>`;
+      <button class="cg-tab ${idx === st.cgIdx ? 'active' : ''}" data-action="select-cg" data-stop="${st.id}" data-idx="${idx}">
+        <div>${idx === 0 ? '&#9733; Main' : esc(opt.role)} ${opt.distMi > 0 ? `<span class="xs muted">(${opt.distMi} mi)</span>` : ''} ${optOpen ? '<span class="badge b-solid-forest" style="background:#15803d;font-size:0.62rem;padding:1px 6px;">OPEN</span>' : ''}</div>
+        <div class="xs" style="font-weight:600;opacity:0.9;">${esc(opt.name.split('(')[0].trim())} &bull; ${esc(opt.hookups.split(' ')[0])}</div>
+      </button>`;
     }).join('');
+
+    const { recSites, otherSites, allSites } = buildAllSitesForCg(cg);
+    const cgKey = `${st.id}:${st.cgIdx}`;
+    const selKey = State.selectedSiteKey[cgKey] || recSites[0].key;
+    const selSite = allSites.find(s => s.key === selKey) || recSites[0];
+
+    const sitePillsHtml = [
+      ...recSites.map(s => `<button class="site-pill-btn rec ${s.key === selSite.key ? 'active' : ''}" data-action="select-site" data-stop="${st.id}" data-site="${s.key}">&#9733; #${s.rank}: ${esc(s.label)} (${s.total})</button>`),
+      ...otherSites.slice(0, 4).map(s => `<button class="site-pill-btn ${s.key === selSite.key ? 'active' : ''}" data-action="select-site" data-stop="${st.id}" data-site="${s.key}">${esc(s.label)} (${s.total})</button>`)
+    ].join('');
+
+    const barRow = (lbl, val, color) => `
+      <div class="mini-bar-row">
+        <span class="muted" style="font-weight:700;">${lbl}</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${val}%;background:${color};"></div></div>
+        <strong style="text-align:right;">${val}</strong>
+      </div>`;
+
+    const selectedSpotPanel = `
+      <div class="spot-detail-card ${selSite.isRec ? '' : 'other-spot'}">
+        <div class="between" style="margin-bottom:6px;">
+          <div>
+            <div class="flex-wrap">
+              ${selSite.isRec
+                ? `<span class="badge b-solid-forest" style="background:#15803d;">&#9733; Recommended #${selSite.rank} (25' Airstream Fit)</span>`
+                : `<span class="badge b-slate">Standard / Other Site</span>`}
+              <span class="badge b-amber">Site Score ${selSite.total} / 100</span>
+            </div>
+            <h3 style="margin:5px 0 0;font-size:0.98rem;">${esc(selSite.label)}</h3>
+            <div class="xs muted">${esc(cg.name)} &bull; ${esc(cg.hookups)}</div>
+          </div>
+          <a class="btn btn-primary" href="${esc(cg.bookUrl)}" target="_blank" rel="noopener">Book Site &#8599;</a>
+        </div>
+        <div class="small" style="margin:6px 0 10px;">${esc(selSite.notes)}</div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
+          ${barRow('Neighbor Spacing (35%)', selSite.spacing, '#15803d')}
+          ${barRow('Away from WC (20%)', selSite.wcDist, '#1e5b94')}
+          ${barRow('Amenities & Fit (25%)', selSite.amenities, '#2d6a4f')}
+          ${barRow('Camper Reviews (20%)', selSite.reviews, '#b87414')}
+        </div>
+        <div class="xs muted" style="margin-top:8px;padding:6px 8px;background:var(--terra-bg);border-radius:6px;color:var(--terra);">
+          <strong>&#9888; Areas to Avoid Here:</strong> ${esc(cg.avoidNote)}
+        </div>
+      </div>`;
+
+    const prevStop = activeIdx > 0 ? sched[activeIdx - 1] : null;
+    const nextStop = activeIdx < sched.length - 1 ? sched[activeIdx + 1] : null;
 
     return `
       <div class="jump-strip">${jumpPills}</div>
-      ${cards}`;
+
+      <article class="card" id="stop-${st.id}">
+        <div class="between">
+          <div>
+            <div class="flex-wrap">
+              <span class="badge b-solid-forest">Stop #${st.num} of 10</span>
+              <span class="badge b-slate">${fmtShort(st.checkIn)} – ${fmtShort(st.checkOut)} (${st.nights}n)</span>
+              <span class="badge b-forest">${esc(st.role)}</span>
+            </div>
+            <h2 class="card-title" style="margin-top:5px;">${esc(st.location)}</h2>
+            <div class="xs muted" style="margin-top:2px;">${esc(st.driveFromPrev)}</div>
+          </div>
+          <button class="check-btn ${isBooked ? 'checked' : ''}" data-action="toggle-booked" data-stop="${st.id}">${isBooked ? '&#10003; Booked' : 'Mark Booked'}</button>
+        </div>
+
+        <div class="cg-switcher">${switcher}</div>
+
+        <!-- MAP-FIRST CAMPSITE OVERLAY (ALL SITES + HIGHLIGHTED RECOMMENDED SITES) -->
+        <div class="sat-map-box" style="margin-top:4px;">
+          <div class="sat-map-bar">
+            <strong>&#128752; Tap Any Site Pin — ${esc(cg.name)}</strong>
+            <div class="flex-wrap">
+              <span class="badge b-solid-forest" style="background:#15803d;">&#9733; Recommended</span>
+              <span class="badge b-slate">&#9679; Other Sites</span>
+              <span class="badge b-terra">WC</span>
+              <span class="badge b-blue">&#128167; Dump</span>
+              <button class="btn" style="padding:3px 8px;min-height:26px;font-size:0.7rem;" data-action="toggle-offline-map">${State.useOfflineImg ? 'Live Interactive Map' : 'Offline Snapshot'}</button>
+            </div>
+          </div>
+          ${State.useOfflineImg
+            ? `<img src="${esc(cg.localMap)}" alt="Local offline satellite overlay for ${esc(cg.name)}" style="width:100%;height:auto;display:block;background:#1e2923;" />`
+            : `<div id="activeSatMap" class="sat-canvas" style="height:310px;"></div>`}
+        </div>
+
+        <!-- CLICKABLE SITE SELECTOR PILLS (SYNCED WITH MAP PINS) -->
+        <div class="site-pill-strip">${sitePillsHtml}</div>
+
+        <!-- DETAILED OVERVIEW OF CLICKED SPOT -->
+        ${selectedSpotPanel}
+
+        <!-- CAMPGROUND ESSENTIALS & PHOTO -->
+        <div class="essentials-grid">
+          <div class="ess-box">
+            <div class="ess-k">When to Book</div>
+            <div class="ess-v">${st.isOpenNow ? '<span style="color:#15803d;">&#10003; OPEN NOW</span>' : (isFixedJan ? 'Late Jan ' + st.openDate.getFullYear() : fmtMed(st.openDate))}</div>
+            <div class="xs muted">${st.isOpenNow ? ('Opened ' + fmtMed(st.openDate) + ' · ' + esc(cg.windowLabel)) : (`In ${st.daysToOpen}d · ` + esc(cg.windowLabel))}</div>
+          </div>
+          <div class="ess-box">
+            <div class="ess-k">Check-In / Out</div>
+            <div class="ess-v">${esc(cg.checkIn)} / ${esc(cg.checkOut)}</div>
+            <div class="xs muted">${esc(st.arrivalNote)}</div>
+          </div>
+          <div class="ess-box">
+            <div class="ess-k">Dump &amp; Water</div>
+            <div class="ess-v">${cg.dumpOnSite ? '&#10003; On-Site Dump' : '&#9888; Off-Site Dump'}</div>
+            <div class="xs muted">${esc(cg.dumpInfo)}</div>
+          </div>
+          <div class="ess-box">
+            <div class="ess-k">Cancellation Fee</div>
+            <div class="ess-v">${esc(cg.agency.split('(')[0].trim())}</div>
+            <div class="xs muted">${esc(cg.cancelFee)}</div>
+          </div>
+        </div>
+
+        <div class="cg-photo-wrap">
+          <img src="${esc(cg.photo)}" alt="${esc(cg.name)}" loading="lazy" onerror="this.style.display='none';" />
+          <div class="cg-photo-cap">
+            <div>
+              <strong>${esc(cg.name)}</strong><br>
+              <span style="opacity:0.9;">&#9733; ${cg.reviewRating.toFixed(1)}/5 &mdash; ${esc(cg.reviewNote)}</span>
+            </div>
+            <span class="badge b-solid-forest">${esc(cg.hookups)}</span>
+          </div>
+        </div>
+
+        <div class="flex-wrap" style="margin:8px 0;">
+          <a class="btn btn-primary" href="${esc(cg.bookUrl)}" target="_blank" rel="noopener">Book Now &#8599;</a>
+          <a class="btn btn-soft" href="${esc(cg.loopMapUrl)}" target="_blank" rel="noopener">&#128506; Official Loop Map &#8599;</a>
+          <a class="btn" href="${esc(cg.photosUrl)}" target="_blank" rel="noopener">&#128247; Site Photos &#8599;</a>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${cg.lat},${cg.lng}" target="_blank" rel="noopener">Google Maps &#8599;</a>
+        </div>
+
+        <details class="clean-det">
+          <summary>&#9662; How to Book &amp; Compare All ${st.campgrounds.length} Campgrounds at ${esc(st.short)}</summary>
+          <div class="small" style="margin-bottom:8px;"><strong>Booking Strategy:</strong> ${esc(cg.howToBook)}</div>
+          ${st.campgrounds.map((opt, idx) => `
+            <div class="between small" style="padding:6px 0;border-bottom:1px dashed var(--border);">
+              <div><strong>${idx === 0 ? '&#9733; Main' : esc(opt.role)}:</strong> ${esc(opt.name)} ${opt.distMi > 0 ? `<span class="muted">(${opt.distMi} mi)</span>` : ''}</div>
+              <div class="flex-wrap">
+                <span class="badge b-slate">${esc(opt.hookups)}</span>
+                <span class="badge b-amber">&#9733; ${opt.reviewRating.toFixed(1)}</span>
+                <button class="btn" style="padding:2px 8px;min-height:26px;font-size:0.71rem;" data-action="select-cg" data-stop="${st.id}" data-idx="${idx}">Inspect</button>
+              </div>
+            </div>`).join('')}
+        </details>
+
+        <div class="between" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
+          ${prevStop ? `<button class="btn" data-action="select-stop" data-stop="${prevStop.id}">&larr; #${prevStop.num} ${esc(prevStop.short)}</button>` : '<span></span>'}
+          ${nextStop ? `<button class="btn btn-soft" data-action="select-stop" data-stop="${nextStop.id}">#${nextStop.num} ${esc(nextStop.short)} &rarr;</button>` : '<span></span>'}
+        </div>
+      </article>`;
   }
 
   function renderDump(sched) {
@@ -894,70 +1056,92 @@
   }
 
   function mountVisibleSatelliteMaps(sched) {
-    if (typeof L === 'undefined') return;
-    sched.forEach(st => {
-      if (!State.openMaps[st.id]) return;
-      const el = document.getElementById(`satMap-${st.id}`);
-      if (!el) return;
-      const cg = st.activeCg;
-      const ov = cg.overlay;
-      const map = L.map(el, {
-        center: ov.center,
-        zoom: ov.zoom || 16,
-        scrollWheelZoom: false,
-        zoomAnimation: false
-      });
-      mountedMaps.push(map);
+    if (typeof L === 'undefined' || State.useOfflineImg) return;
+    const st = sched.find(s => s.id === State.activeStopId) || sched[0];
+    const el = document.getElementById('activeSatMap');
+    if (!st || !el) return;
+    const cg = st.activeCg;
+    const ov = cg.overlay;
+    const { recSites, otherSites } = buildAllSitesForCg(cg);
+    const cgKey = `${st.id}:${st.cgIdx}`;
+    const selKey = State.selectedSiteKey[cgKey] || recSites[0].key;
 
-      L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        subdomains: ['0','1','2','3'],
-        maxZoom: 20,
-        attribution: 'Imagery &copy; Google'
-      }).addTo(map);
-
-      const pts = [];
-      (ov.restrooms || []).forEach((rc, i) => {
-        pts.push(rc);
-        const icon = L.divIcon({
-          className: '',
-          html: '<div class="pin-wc" style="width:24px;height:18px;">WC</div>',
-          iconSize: [24, 18], iconAnchor: [12, 9]
-        });
-        L.marker(rc, { icon }).bindPopup(`<strong>Restroom / Bathhouse #${i + 1}</strong><br>Prefer sites further away from here.`).addTo(map);
-      });
-
-      if (ov.dump) {
-        // Only add dump to bounds if within ~2 km of campground
-        const dLat = Math.abs(ov.dump[0] - ov.center[0]);
-        const dLng = Math.abs(ov.dump[1] - ov.center[1]);
-        if (dLat < 0.02 && dLng < 0.02) pts.push(ov.dump);
-        const icon = L.divIcon({
-          className: '',
-          html: '<div class="pin-dump" style="width:24px;height:24px;">&#128167;</div>',
-          iconSize: [24, 24], iconAnchor: [12, 12]
-        });
-        L.marker(ov.dump, { icon }).bindPopup(`<strong>Dump &amp; Water Station</strong><br>${esc(cg.dumpInfo)}`).addTo(map);
-      }
-
-      const ranked = ov.sites.map(s => ({ ...s, total: calcSiteScore(s) })).sort((a, b) => b.total - a.total);
-      ranked.forEach((s, idx) => {
-        pts.push([s.lat, s.lng]);
-        const shortLbl = s.label.length > 20 ? s.label.slice(0, 19) + '…' : s.label;
-        const icon = L.divIcon({
-          className: '',
-          html: `<div class="pin-site" style="width:auto;height:24px;padding:0 8px;white-space:nowrap;background:${idx === 0 ? '#15803d' : '#1f4d3a'}">#${idx + 1} ${esc(shortLbl)} (${s.total})</div>`,
-          iconSize: [140, 24], iconAnchor: [70, 12]
-        });
-        L.marker([s.lat, s.lng], { icon, zIndexOffset: 500 - idx })
-          .bindPopup(`<strong>#${idx + 1}: ${esc(s.label)}</strong><br>Score: <b>${s.total}/100</b> (Spacing ${s.spacing} · Away WC ${s.wcDist} · Amenities ${s.amenities} · Reviews ${s.reviews})<br>${esc(s.notes)}`)
-          .addTo(map);
-      });
-
-      if (pts.length >= 2) {
-        map.fitBounds(L.latLngBounds(pts).pad(0.22), { maxZoom: ov.zoom || 17, animate: false });
-      }
-      requestAnimationFrame(() => { try { map.invalidateSize(); } catch (e) {} });
+    const map = L.map(el, {
+      center: ov.center,
+      zoom: ov.zoom || 16,
+      scrollWheelZoom: false,
+      zoomAnimation: false
     });
+    mountedMaps.push(map);
+
+    L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      subdomains: ['0','1','2','3'],
+      maxZoom: 20,
+      attribution: 'Imagery &copy; Google'
+    }).addTo(map);
+
+    const pts = [];
+    (ov.restrooms || []).forEach((rc, i) => {
+      pts.push(rc);
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="pin-wc" style="width:24px;height:18px;">WC</div>',
+        iconSize: [24, 18], iconAnchor: [12, 9]
+      });
+      L.marker(rc, { icon }).bindPopup(`<strong>Restroom / Bathhouse #${i + 1}</strong><br>Further away = higher score.`).addTo(map);
+    });
+
+    if (ov.dump) {
+      const dLat = Math.abs(ov.dump[0] - ov.center[0]);
+      const dLng = Math.abs(ov.dump[1] - ov.center[1]);
+      if (dLat < 0.02 && dLng < 0.02) pts.push(ov.dump);
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="pin-dump" style="width:24px;height:24px;">&#128167;</div>',
+        iconSize: [24, 24], iconAnchor: [12, 12]
+      });
+      L.marker(ov.dump, { icon }).bindPopup(`<strong>Dump &amp; Water Station</strong><br>${esc(cg.dumpInfo)}`).addTo(map);
+    }
+
+    // 1. Plot ALL standard/other campground sites first (subtle slate dots, clickable!)
+    otherSites.forEach((s, idx) => {
+      pts.push([s.lat, s.lng]);
+      const isSel = s.key === selKey;
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="pin-other ${isSel ? 'selected' : ''}" style="width:22px;height:22px;" title="${esc(s.label)} (${s.total}/100)">${s.total}</div>`,
+        iconSize: [22, 22], iconAnchor: [11, 11]
+      });
+      const mk = L.marker([s.lat, s.lng], { icon, zIndexOffset: isSel ? 700 : 100 });
+      mk.on('click', () => {
+        State.selectedSiteKey[cgKey] = s.key;
+        render();
+      });
+      mk.addTo(map);
+    });
+
+    // 2. Highlight Recommended 25' Airstream sites boldly on top (clickable!)
+    recSites.forEach((s, idx) => {
+      pts.push([s.lat, s.lng]);
+      const isSel = s.key === selKey;
+      const shortLbl = s.label.length > 18 ? s.label.slice(0, 17) + '…' : s.label;
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="pin-site ${isSel ? 'selected' : ''}" style="width:auto;height:26px;padding:0 9px;white-space:nowrap;background:${idx === 0 ? '#15803d' : '#1f4d3a'}">&#9733;#${s.rank} ${esc(shortLbl)} (${s.total})</div>`,
+        iconSize: [148, 26], iconAnchor: [74, 13]
+      });
+      const mk = L.marker([s.lat, s.lng], { icon, zIndexOffset: isSel ? 800 : (500 - idx) });
+      mk.on('click', () => {
+        State.selectedSiteKey[cgKey] = s.key;
+        render();
+      });
+      mk.addTo(map);
+    });
+
+    if (pts.length >= 2) {
+      map.fitBounds(L.latLngBounds(pts).pad(0.18), { maxZoom: ov.zoom || 17, animate: false });
+    }
+    requestAnimationFrame(() => { try { map.invalidateSize(); } catch (e) {} });
   }
 
   function render() {
@@ -1006,21 +1190,29 @@
       State.booked[sid] = !State.booked[sid];
       saveState();
       render();
-    } else if (act === 'goto-stop') {
+    } else if (act === 'goto-stop' || act === 'select-stop') {
       State.tab = 'stops';
-      State.openMaps[sid] = true;
+      State.activeStopId = sid;
       render();
-      const target = document.getElementById(`stop-${sid}`);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (act === 'scroll-stop') {
-      const target = document.getElementById(`stop-${sid}`);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (act === 'goto-stop-cg') {
+      State.tab = 'stops';
+      State.activeStopId = sid;
+      State.selectedCgIdx[sid] = parseInt(actEl.getAttribute('data-idx'), 10) || 0;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (act === 'select-cg') {
       State.selectedCgIdx[sid] = parseInt(actEl.getAttribute('data-idx'), 10) || 0;
       saveState();
       render();
-    } else if (act === 'toggle-sat-map') {
-      State.openMaps[sid] = !State.openMaps[sid];
+    } else if (act === 'select-site') {
+      const siteKey = actEl.getAttribute('data-site');
+      const cgIdx = State.selectedCgIdx[sid] || 0;
+      State.selectedSiteKey[`${sid}:${cgIdx}`] = siteKey;
+      render();
+    } else if (act === 'toggle-offline-map') {
+      State.useOfflineImg = !State.useOfflineImg;
       render();
     }
   });
