@@ -1749,17 +1749,17 @@
       campgrounds: 0.34
     },
     LOCAL_CAMP_WEIGHTS: {
-      naturalness: 0.41,
-      hookups: 0.18,
-      electric: 0.18,
-      bookingEase: 0.23
+      naturalness: 0.54,
+      hookups: 0.23,
+      electric: 0.23,
+      bookingEase: 0
     },
     ROUTE_CAMP_WEIGHTS: {
-      naturalness: 0.35,
-      hookups: 0.15,
-      electric: 0.15,
-      bookingEase: 0.20,
-      backups: 0.15
+      naturalness: 0.54,
+      hookups: 0.23,
+      electric: 0.23,
+      bookingEase: 0,
+      backups: 0
     },
     H2H: {
       towMultiplier: 1.18,
@@ -4209,7 +4209,7 @@
                   <th>Route &amp; Train Sync</th>
                   <th>Driving ${tip('40% H2H Time & RED penalty + 35% (60% Miles + 40% Moves) + 25% Mileage-Weighted Road Difficulty. Home return leg has setup = 0.')}</th>
                   <th>Activities ${tip('Between-anchor stops only (excludes Vancouver/Banff/Yellowstone; includes 1n Train Sync). Per stop: 35% Uniqueness + 25% Scenery + 15% Family + 25% Stay-Duration Feasibility (1n=45, 2n=82, 3n=96, 4+n=100).')}</th>
-                  <th>Campgrounds ${tip('Night-weighted average: 35% Naturalness + 15% Hookups + 15% Electric 30/50A + 20% Booking Ease + 15% Area Backups.')}</th>
+                  <th>Campgrounds ${tip('Night-weighted average (Nature & Amenities only): 54% Naturalness + 23% Hookups + 23% Electric 30/50A. Booking Risk & Distance are shown for info only.')}</th>
                   <th>Composite ${tip('Fixed equal weighting: 33% Driving + 33% Activities + 34% Campgrounds.')}</th>
                   <th>Inspect</th>
                 </tr>
@@ -4248,7 +4248,7 @@
           if (st.isTrainSync) bg = '#c98a14';
           else if (l.nights === 1) bg = '#c85a32';
           else if (l.nights <= 3) bg = '#2463a6';
-          return `<span class="dist-chip ${st.isTrainSync ? 'seg-train' : ''}" style="background-color:${bg}">${esc(st.short)}<span class="dist-chip-n">${l.nights}n</span></span>`;
+          return `<span class="dist-chip ${st.isTrainSync ? 'seg-train' : ''}" style="background-color:${bg}" title="${esc(st.name)} — ${esc(st.cgName)} (${l.nights}n)">${esc(st.short)} <span style="opacity:0.86;font-weight:500">&bull; ${esc(st.cgName)}</span><span class="dist-chip-n">${l.nights}n</span></span>`;
         }).join('')}</div>` : '';
 
         return `<div class="bar-row stop-dist-row ${isOpen ? 'dist-open' : ''}">
@@ -4477,12 +4477,12 @@
         verdictHtml = `<div class="verdict-banner">
           <strong>&#9733; Verdict: ${esc(stop.cgName)} holds the #1 Local Score (${topLocalScore}/100)</strong>
           ${bestBackup ? ` — outscoring closest local backup <em>${esc(bestBackup.name)}</em> (${bestBackup.localScore}) by +${diff} pts.` : '.'}
-          <div class="small muted mt-8">Local Score re-weights the 4 site-level criteria apples-to-apples (41% Naturalness / 18% Hookups / 18% Electric / 23% Booking Ease). ${stop.hookups === 'Dry' && bestBackup && bestBackup.hookups !== 'Dry' ? `Tradeoff: Top Pick prioritizes scenery/naturalness (${stop.naturalness}) over ${bestBackup.name}'s ${bestBackup.hookups} hookups.` : `Strong all-around balance of naturalness (${stop.naturalness}), ${stop.hookups} hookups, and ${stop.bookingRisk} booking risk.`}</div>
+          <div class="small muted mt-8">Score reflects Nature &amp; Amenities only (54% Naturalness / 23% Hookups / 23% Electric 30/50A). Booking Risk (${stop.bookingRisk}) &amp; Distance are shown for info only. ${stop.hookups === 'Dry' && bestBackup && bestBackup.hookups !== 'Dry' ? `Tradeoff: Top Pick prioritizes scenery/naturalness (${stop.naturalness}) over ${bestBackup.name}'s ${bestBackup.hookups} hookups.` : `Strong balance of naturalness (${stop.naturalness}) and ${stop.hookups} hookups.`}</div>
         </div>`;
       } else {
         verdictHtml = `<div class="verdict-banner tradeoff">
-          <strong>&#9878; Tradeoff Alert: Backup ${esc(bestBackup.name)} scores higher locally (${bestBackup.localScore} vs. ${topLocalScore})</strong>
-          <div class="small muted mt-8">Why? <strong>${esc(stop.cgName)}</strong> wins on Naturalness (${stop.naturalness} vs. ${bestBackup.naturalness}), while <strong>${esc(bestBackup.name)}</strong> (${bestBackup.distMi} mi away) gains points on ${bestBackup.hookups} hookups / electric (${bestBackup.electric ? 'Yes' : 'No'}) and easier booking (${bestBackup.bookingRisk} vs. ${stop.bookingRisk}). Great backup if you want 30/50A power or if the primary sells out!</div>
+          <strong>&#9878; Tradeoff Alert: Backup ${esc(bestBackup.name)} scores higher on Nature &amp; Amenities (${bestBackup.localScore} vs. ${topLocalScore})</strong>
+          <div class="small muted mt-8">Why? <strong>${esc(stop.cgName)}</strong> leads on Naturalness (${stop.naturalness} vs. ${bestBackup.naturalness}), while <strong>${esc(bestBackup.name)}</strong> (${bestBackup.distMi} mi away, info only) gains points on ${bestBackup.hookups} hookups / electric (${bestBackup.electric ? 'Yes' : 'No'}). Booking risk (info only): ${bestBackup.bookingRisk} vs. ${stop.bookingRisk}.</div>
         </div>`;
       }
 
@@ -4556,8 +4556,8 @@
         <div class="card" style="padding:0;overflow:hidden;">
           <div style="padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);">
             <div>
-              <strong>Local Area Map: ${esc(stop.name)} (${activeLeg.nights} nights)</strong>
-              <span class="small muted" style="margin-left:6px">Real GPS positions + distance connectors</span>
+              <strong>Local Area Map: ${esc(stop.name)} (${activeLeg.nights} nights) &mdash; &#9978; ${esc(stop.cgName)}</strong>
+              <span class="small muted" style="margin-left:6px">Real GPS positions + distance connectors (info only)</span>
             </div>
             <div class="flex-wrap">
               <span class="small muted">Color backups by:</span>
@@ -4572,7 +4572,7 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Side-by-Side Local Comparison Matrix ${tip('Local Score = 41% Naturalness + 18% Hookups + 18% Electric 30/50A + 23% Booking Ease (Backup Count is excluded locally since all sites share the same area).')}</h2>
+            <h2 class="card-title">Side-by-Side Local Comparison Matrix ${tip('Campground Score = 54% Naturalness + 23% Hookups + 23% Electric 30/50A (Nature & Amenities only). Distance and Booking Risk/Window are displayed for information only and are not factored into the score.')}</h2>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -4580,12 +4580,12 @@
                 <tr>
                   <th>Role</th>
                   <th>Campground</th>
-                  <th>Local Score</th>
-                  <th>Distance</th>
+                  <th>Camp Score</th>
+                  <th>Distance (Info)</th>
                   <th>Naturalness</th>
                   <th>Hookups</th>
                   <th>Electric</th>
-                  <th>Booking Risk &amp; Window</th>
+                  <th>Booking Risk &amp; Window (Info)</th>
                   <th>25' Airstream Rig Notes</th>
                 </tr>
               </thead>
@@ -4639,7 +4639,7 @@
             <div class="seg" style="width:${opsPct.toFixed(1)}%;background:#c85a32" title="Camp Ops: teardown ${h.teardownHrs}h + setup ${h.setupHrs}h + dump ${h.dumpHrs}h">Ops ${opsHrs.toFixed(1)}h</div>
             <div class="seg" style="width:${fmPct.toFixed(1)}%;background:#c98a14" title="Fuel ${h.fuelHrs}h (${h.fuelStops} stops) + Meals ${h.mealsHrs}h + Delays ${h.delayHrs}h">Fuel/Meals ${fmHrs.toFixed(1)}h</div>
           </div>
-          <div class="small muted mt-8">${esc(l.roadNote)}</div>
+          <div class="small muted mt-8">${esc(l.roadNote)}${l.nights > 0 && toSt.cgName ? ` &bull; <strong>&#9978; ${esc(toSt.cgName)}</strong> (${esc(toSt.hookups)})` : ''}</div>
         </div>`;
       }).join('');
 
@@ -4659,7 +4659,7 @@
           </div>
           <div class="postcard-bottom">
             <div class="postcard-title">${esc(st.short)}</div>
-            <div class="postcard-sub">${esc(st.state || '')}</div>
+            <div class="postcard-sub">${esc(st.cgName || st.state || '')}</div>
           </div>
         </a>`;
       }).join('');
@@ -4700,6 +4700,7 @@
               <span class="muted">Uniq ${st.uniqueness} &bull; Scenery ${st.scenery} &bull; Family ${st.family}</span>
             </div>
             <div class="small">${esc(st.whySpecial)}</div>
+            <div class="small muted"><strong>&#9978; Campground:</strong> ${esc(st.cgName)} (${esc(st.hookups)} &bull; ${esc(st.bookingRisk)} booking)</div>
             <div class="photo-card-links">
               ${med.officialUrl ? `<a class="btn btn-sm btn-primary" href="${esc(med.officialUrl)}" target="_blank" rel="noopener">Official Site &#8599;</a>` : ''}
               ${med.wikiUrl ? `<a class="btn btn-sm" href="${esc(med.wikiUrl)}" target="_blank" rel="noopener">Wikipedia &#8599;</a>` : ''}
@@ -5779,8 +5780,11 @@
         }
         const sumW = +(Config.WEIGHTS.driving + Config.WEIGHTS.activities + Config.WEIGHTS.campgrounds).toFixed(2);
         const sumLW = +(Config.LOCAL_CAMP_WEIGHTS.naturalness + Config.LOCAL_CAMP_WEIGHTS.hookups + Config.LOCAL_CAMP_WEIGHTS.electric + Config.LOCAL_CAMP_WEIGHTS.bookingEase).toFixed(2);
+        const sumRW = +(Config.ROUTE_CAMP_WEIGHTS.naturalness + Config.ROUTE_CAMP_WEIGHTS.hookups + Config.ROUTE_CAMP_WEIGHTS.electric + Config.ROUTE_CAMP_WEIGHTS.bookingEase + Config.ROUTE_CAMP_WEIGHTS.backups).toFixed(2);
         if (sumW !== 1.0) errs.push(`Composite weights sum=${sumW}`);
         if (sumLW !== 1.0) errs.push(`Local weights sum=${sumLW}`);
+        if (sumRW !== 1.0) errs.push(`Route camp weights sum=${sumRW}`);
+        if (Config.LOCAL_CAMP_WEIGHTS.bookingEase !== 0 || Config.ROUTE_CAMP_WEIGHTS.bookingEase !== 0) errs.push('Booking ease must be 0 in camp score');
         for (const ev of EVALS) {
           const hasAnchor = ev.activities.evaluatedStops.some(x => x.stop.isAnchor);
           const hasSync = ev.activities.evaluatedStops.some(x => x.stop.isTrainSync);
@@ -5790,7 +5794,7 @@
           if (ev.composite !== expComp) errs.push(`${ev.id} composite mismatch`);
         }
         upsert(4, 'Group B', 'Stay-Duration Feasibility & Fixed Weights', errs.length === 0 ? 'PASS' : 'FAIL',
-          errs.length === 0 ? 'Verified 45/82/96/100 feasibility, anchor exclusion, Train-Sync inclusion, 33/33/34 & 41/18/18/23 math.' : errs.join('; '));
+          errs.length === 0 ? 'Verified 45/82/96/100 feasibility, anchor exclusion, Train-Sync inclusion, 33/33/34 & 54/23/23 Nature+Amenities camp math.' : errs.join('; '));
       } catch (e) { upsert(4, 'Group B', 'Stay-Duration Feasibility & Fixed Weights', 'FAIL', e.message); }
 
       // Test 5: Tile URL Axis, No-CORS & Projection Math
