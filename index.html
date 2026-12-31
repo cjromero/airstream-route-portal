@@ -1608,7 +1608,8 @@
       R13: '#2a7f62',
       R14: '#c96b27',
       R15: '#3969a8',
-      R16: '#a63a50'
+      R16: '#a63a50',
+      R17: '#0077b6'
     },
     TILES: {
       google: {
@@ -2785,6 +2786,26 @@
         { to: 'yell_mad',     nights: 4, miles: 119, carHrs: 2.3, diff: 1.9, needsDump: false, delayHrs: 0.20, roadNote: 'US-287 S Ennis & Hebgen Lake -> West Yellowstone' },
         { to: 'boysen',       nights: 2, miles: 204, carHrs: 3.8, diff: 2.4, needsDump: true,  delayHrs: 0.15, roadNote: 'US-14/16 E -> WY-120 -> Wind River Canyon & Thermopolis' },
         { to: 'home',         nights: 0, miles: 394, carHrs: 6.1, diff: 1.6, needsDump: false, delayHrs: 0.25, roadNote: 'US-20/26 E -> I-25 S Home' }
+      ]
+    },
+    {
+      id: 'R17',
+      name: "Modified R1: Coeur d'Alene, Leavenworth & Kootenay Hot Springs",
+      shortName: "R1 Mod: CDA, Leavenworth & Radium",
+      syncType: 'Herald PP (266 / 231 mi even split)',
+      highlights: "Streamlined R1 skipping out-of-the-way Wallowa: Bear Lake, L&C Caverns, Lake Coeur d'Alene boardwalk (2n) & Bavarian Leavenworth (3n) outbound, plus R1's iconic Radium Hot Springs & Sinks Canyon return!",
+      legs: [
+        { to: 'bear_lake',    nights: 1, miles: 448, carHrs: 7.0, diff: 2.0, needsDump: false, delayHrs: 0.25, roadNote: 'I-25 N -> I-80 W -> UT-30 Bear Lake' },
+        { to: 'lewis_clark',  nights: 1, miles: 359, carHrs: 5.9, diff: 2.1, needsDump: false, delayHrs: 0.15, roadNote: 'US-89 / I-15 N -> I-90 W Lewis & Clark Caverns' },
+        { to: 'coeur_dalene', nights: 2, miles: 322, carHrs: 5.6, diff: 2.2, needsDump: false, delayHrs: 0.20, roadNote: "I-90 W Lookout Pass -> Lake Coeur d'Alene" },
+        { to: 'leavenworth',  nights: 3, miles: 226, carHrs: 4.5, diff: 2.3, needsDump: false, delayHrs: 0.20, roadNote: 'I-90 W -> US-2 W across Columbia Plateau to Leavenworth' },
+        { to: 'van_ge',       nights: 7, miles: 213, carHrs: 5.0, diff: 2.9, needsDump: false, delayHrs: 0.75, roadNote: 'US-2 Stevens Pass -> I-5 N -> Peace Arch Border' },
+        { to: 'herald',       nights: 1, miles: 266, carHrs: 4.4, diff: 2.8, needsDump: true,  delayHrs: 0.25, roadNote: 'BC-1 -> Coquihalla Hwy 5 -> BC-1 E (Train Sync Day 1)' },
+        { to: 'banff_pm',     nights: 7, miles: 231, carHrs: 4.1, diff: 3.3, needsDump: false, delayHrs: 0.30, roadNote: 'BC-1 E Rogers Pass -> Bow Valley Pkwy (Train Sync Day 2)' },
+        { to: 'radium',       nights: 2, miles: 92,  carHrs: 1.7, diff: 2.7, needsDump: true,  delayHrs: 0.15, roadNote: 'BC-93 S Banff-Windermere Hwy' },
+        { to: 'yell_mad',     nights: 4, miles: 486, carHrs: 7.3, diff: 2.5, needsDump: false, delayHrs: 0.55, roadNote: 'BC-93/US-93 -> I-90 E -> US-191 S (Roosville Border)' },
+        { to: 'sinks',        nights: 1, miles: 233, carHrs: 4.2, diff: 2.4, needsDump: true,  delayHrs: 0.20, roadNote: 'US-89 S -> Togwotee Pass -> Lander' },
+        { to: 'home',         nights: 0, miles: 469, carHrs: 7.4, diff: 1.9, needsDump: false, delayHrs: 0.25, roadNote: 'US-287 S -> I-80 E -> I-25 S Home' }
       ]
     }
   ];
@@ -4948,7 +4969,7 @@
 
   const AppState = {
     tab: 'overview',          // 'overview' | 'driving' | 'activities' | 'campgrounds' | 'corridors'
-    selectedRoute: null,      // null (All 12 Routes) | 'R1'..'R8' (Single-Route Deep Dive)
+    selectedRoute: null,      // null (All 17 Routes) | 'R1'..'R8' (Single-Route Deep Dive)
     campRoute: 'R1',          // active route on Page 3
     campStopId: 'bear_lake',  // active stop on Page 3
     campColorBy: 'score',     // 'score' | 'hookups' | 'booking' | 'naturalness'
@@ -5108,7 +5129,7 @@
       case 'set-tab': {
         const nextTab = target.getAttribute('data-tab');
         // Explicit Navigation State Rules:
-        // Overview, Driving, Activities -> always return to All 12 Routes comparison mode
+        // Overview, Driving, Activities -> always return to All 17 Routes comparison mode
         // Campgrounds Compare -> keep currently selected route active (default R1)
         if (nextTab === 'campgrounds') {
           const r = AppState.selectedRoute || AppState.campRoute || 'R1';
