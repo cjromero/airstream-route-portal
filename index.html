@@ -5375,6 +5375,91 @@
         return `<span class="dist-chip ${st.isTrainSync ? 'seg-train' : ''}" style="background-color:${bg}" title="${esc(st.name)} — ${esc(st.cgName || '')}">#${idx + 1} ${esc(st.short)}<span class="dist-chip-n">${l.nights}n</span></span>`;
       }).join('');
 
+      // Total Route Overview Summary (matching Single-Route Overview page)
+      const customLinks = MapEngine.buildRouteGoogleLinks(customEval);
+      const customSplitBtns = customLinks.splits.map(sp =>
+        `<a class="btn btn-sm" href="${sp.url}" target="_blank" rel="noopener">${esc(sp.label)} &#8599;</a>`
+      ).join('');
+
+      const customStripTiles = customOvernightLegs.map(l => {
+        const st = Data.getAnyStop(l.to);
+        if (!st) return '';
+        const cat = Config.CATEGORIES[st.category] || Config.CATEGORIES['Alpine/Lake'];
+        const med = st.media || (Data.STOP_MEDIA && Data.STOP_MEDIA[st.id]) || {};
+        const href = med.wikiUrl || med.officialUrl || MapEngine.buildPlaceUrl(st.lat, st.lng);
+        const imgTag = med.img ? `<img src="${esc(med.img)}" alt="${esc(st.name)}" loading="lazy" onerror="this.style.display='none';" />` : '';
+        return `<a class="postcard-tile" style="width:158px;height:112px" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(st.name)} (${l.nights}n) — Click for Wikipedia Guide">
+          ${imgTag}
+          <div class="postcard-grad"></div>
+          <div class="postcard-top">
+            <span class="postcard-cat" style="background:${st.isAnchor ? '#1f4d3a' : (st.isTrainSync ? '#c98a14' : cat.color)}">${st.isAnchor ? 'Anchor' : (st.isTrainSync ? 'Sync' : cat.icon)}</span>
+            <span class="postcard-score">${l.nights}n</span>
+          </div>
+          <div class="postcard-bottom">
+            <div class="postcard-title">${esc(st.short)}</div>
+            <div class="postcard-sub">${esc(st.cgName || st.state || '')}</div>
+          </div>
+        </a>`;
+      }).join('');
+
+      const customMaxH2H = Math.max(14, ...customEval.legs.map(l => l.h2h.totalH2H));
+      const customLegRows = customEval.legs.map(l => {
+        const h = l.h2h;
+        const fromSt = Data.getAnyStop(l.from);
+        const toSt = Data.getAnyStop(l.to);
+        const isSync = (fromSt.anchorType === 'vancouver' && toSt.isTrainSync) || (fromSt.isTrainSync && toSt.anchorType === 'banff');
+        const towPct = (h.towHrs / customMaxH2H) * 100;
+        const opsHrs = h.teardownHrs + h.setupHrs + h.dumpHrs;
+        const opsPct = (opsHrs / customMaxH2H) * 100;
+        const fmHrs = h.fuelHrs + h.mealsHrs + h.delayHrs;
+        const fmPct = (fmHrs / customMaxH2H) * 100;
+        return `<div style="padding:8px 10px;border:1px solid ${isSync ? '#e5c36e' : 'var(--border)'};background:${isSync ? '#fffaf0' : '#fff'};border-radius:var(--radius-sm);margin-bottom:7px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+            <div>
+              <strong>Leg ${l.index}: ${esc(fromSt.short)} &rarr; ${esc(toSt.short)}</strong>
+              ${l.nights > 0 ? `<span class="badge badge-slate">${l.nights}n stay</span>` : '<span class="badge badge-forest">Home Return (setup=0)</span>'}
+              ${isSync ? '<span class="badge badge-train">&#128646; Train Sync</span>' : ''}
+            </div>
+            <div class="flex-wrap small">
+              <span><strong>${l.miles} mi</strong></span>
+              <span>Diff: <strong>${l.diff}/5</strong></span>
+              <span><strong>${h.totalH2H}h H2H</strong></span>
+              ${alertBadge(h.alert)}
+            </div>
+          </div>
+          <div class="stacked-track" style="height:19px;">
+            <div class="seg" style="width:${towPct.toFixed(1)}%;background:#2463a6" title="Towing: ${h.towHrs}h (1.18x ${l.carHrs}h car)">Tow ${h.towHrs}h</div>
+            <div class="seg" style="width:${opsPct.toFixed(1)}%;background:#c85a32" title="Camp Ops: teardown ${h.teardownHrs}h + setup ${h.setupHrs}h + dump ${h.dumpHrs}h">Ops ${opsHrs.toFixed(1)}h</div>
+            <div class="seg" style="width:${fmPct.toFixed(1)}%;background:#c98a14" title="Fuel ${h.fuelHrs}h (${h.fuelStops} stops) + Meals ${h.mealsHrs}h + Delays ${h.delayHrs}h">Fuel/Meals ${fmHrs.toFixed(1)}h</div>
+          </div>
+          <div class="small muted mt-8">${esc(l.roadNote)}${l.nights > 0 && toSt.cgName ? ` &bull; <strong>&#9978; ${esc(toSt.cgName)}</strong> (${esc(toSt.hookups)})` : ''}</div>
+        </div>`;
+      }).join('');
+
+      const customStopSummaryCards = customOvernightLegs.map((l, idx) => {
+        const st = Data.getAnyStop(l.to);
+        if (!st) return '';
+        const actRes = Scoring.calcStopActivityScore(st, l.nights);
+        const cgRes = Scoring.calcStopRouteCampgroundScore(st);
+        const cat = Config.CATEGORIES[st.category] || Config.CATEGORIES['Alpine/Lake'];
+        return `<div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="flex-wrap">
+              <span class="badge badge-slate">#${idx + 1}</span>
+              <strong style="font-size:0.9rem">${esc(st.name)} (${l.nights}n)</strong>
+              ${st.isAnchor ? '<span class="badge badge-forest">Anchor</span>' : (st.isTrainSync ? '<span class="badge badge-train">Sync</span>' : `<span class="badge" style="background:${cat.color};color:#fff">${cat.icon} ${esc(cat.label)}</span>`)}
+            </div>
+            <div class="flex-wrap small">
+              <span class="badge badge-forest">Act ${actRes.score}</span>
+              <span class="badge badge-slate">Camp ${cgRes.score}</span>
+              <span class="badge badge-train">&#9733; ${cgRes.reviewRating.toFixed(1)}</span>
+            </div>
+          </div>
+          <div class="small">${esc(st.whySpecial)}</div>
+          <div class="small muted"><strong>&#9978; ${esc(st.cgName)}</strong> &bull; ${esc(st.hookups)} &bull; ${riskBadge(st.bookingRisk)} ${esc(st.bookingWindow || '')}</div>
+        </div>`;
+      }).join('');
+
       return `
         <div class="corridor-tabs">${tabCards}</div>
 
@@ -5477,11 +5562,25 @@
             ${svgGauge(customEval.campgrounds.score, 'Campground Score', `45/20/20/15 night-weighted`)}
           </div>
 
-          <div class="map-shell" style="margin-bottom:12px;">
+          <div class="map-shell" style="margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;">
             <div id="customLoopMap" class="map-canvas local-map" style="height:310px;"></div>
           </div>
+          <div class="summary-strip" style="margin-bottom:12px;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);background:#fff;">
+            <span>Nights: <strong>${totalCustomNights}</strong></span>
+            <span>Total Miles: <strong>${totalCustomMiles.toLocaleString()} mi</strong></span>
+            <span>Moves: <strong>${customEval.driving.moves}</strong></span>
+            <span>Total H2H: <strong>${totalCustomH2H}h</strong></span>
+            <span>Longest Leg: <strong>${customEval.driving.longestLeg.h2h.totalH2H}h</strong> ${alertBadge(customEval.driving.longestLeg.h2h.alert)}</span>
+            <span>RED Days: ${totalCustomRed === 0 ? '<span class="badge badge-grn">0</span>' : `<span class="badge badge-red">${totalCustomRed}</span>`}</span>
+            <span>Avg Diff: <strong>${customEval.driving.mileageWeightedAvgDiff}/5</strong></span>
+          </div>
 
-          <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;">
+          <div class="flex-wrap small" style="margin-bottom:12px;">
+            <span class="muted">Mobile-Safe Google Maps Splits (&le;3 waypoints):</span>
+            ${customSplitBtns}
+          </div>
+
+          <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
               <strong class="small">Full Mixed Loop Pacing (${totalCustomNights}n &bull; ${customEval.driving.moves} driving legs &bull; ${totalCustomMiles.toLocaleString()} mi &bull; ${totalCustomH2H}h H2H)</strong>
               <div class="flex-wrap small">
@@ -5492,6 +5591,34 @@
             </div>
             <div class="stacked-track" style="height:24px;">${customDistSegs}</div>
             <div class="dist-chips" style="margin-top:8px;">${customStopChips}</div>
+          </div>
+
+          <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+              <strong style="font-size:0.94rem;">Total Route Overview — Visual Stop-by-Stop Strip (${customOvernightLegs.length} stops)</strong>
+              <span class="small muted">Click any postcard to open its Wikipedia / park guide</span>
+            </div>
+            <div class="filmstrip-track">${customStripTiles}</div>
+          </div>
+
+          <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+              <strong style="font-size:0.94rem;">Leg-by-Leg Driving &amp; H2H Breakdown</strong>
+              <div class="flex-wrap small">
+                <span class="badge" style="background:#2463a6;color:#fff">Towing (1.18x)</span>
+                <span class="badge" style="background:#c85a32;color:#fff">Camp Ops</span>
+                <span class="badge" style="background:#c98a14;color:#fff">Fuel / Meals / Delays</span>
+              </div>
+            </div>
+            ${customLegRows}
+          </div>
+
+          <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+              <strong style="font-size:0.94rem;">All-Stop Activity &amp; Campground Summary (${customOvernightLegs.length} overnight stops)</strong>
+              <span class="small muted">Activities, Top Pick Campground, Camp Score &amp; Camper Reviews</span>
+            </div>
+            <div class="grid-2">${customStopSummaryCards}</div>
           </div>
         </div>`;
     }
