@@ -3507,7 +3507,7 @@
         center: [46.5, -114.5],
         zoom: 5,
         zoomControl: true,
-        preferCanvas: true,
+        preferCanvas: false,
         zoomAnimation: false
       });
 
@@ -3992,29 +3992,7 @@
       const legendItems = evals.map(ev => {
         const hi = state.highlightedRoute === ev.id;
         const dim = state.highlightedRoute && !hi;
-        const mobileCards = sorted.map((ev, idx) => `
-        <div class="mobile-route-card" style="border-left-color:${Config.ROUTE_COLORS[ev.id] || '#1f4d3a'}" data-action="select-route" data-route="${ev.id}">
-          <div class="mobile-route-card-top">
-            <div style="min-width:0;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span class="badge badge-slate">#${idx + 1}</span>
-                <strong style="font-size:0.9rem;color:var(--ink)">${ev.id}: ${esc(ev.route.shortName)}</strong>
-              </div>
-              <div class="small muted" style="margin-top:3px;">${ev.driving.totalMiles.toLocaleString()} mi &bull; ${ev.driving.moves} moves &bull; ${ev.driving.totalH2H}h &bull; ${ev.driving.redDays === 0 ? '<span style="color:var(--grn);font-weight:700">0 RED</span>' : `<span style="color:var(--red);font-weight:700">${ev.driving.redDays} RED</span>`}</div>
-            </div>
-            <div style="text-align:right;flex-shrink:0;">
-              <div style="font-size:1.1rem;font-weight:800;color:${scoreColor(ev.composite)};line-height:1.1">${ev.composite}</div>
-              <div style="font-size:0.64rem;color:var(--ink-muted);font-weight:700;text-transform:uppercase">Comp</div>
-            </div>
-          </div>
-          <div class="mobile-route-scores">
-            <div class="mobile-score-box">Drive ${scoreBar(ev.driving.score)}</div>
-            <div class="mobile-score-box">Activities ${scoreBar(ev.activities.score)}</div>
-            <div class="mobile-score-box">Camps ${scoreBar(ev.campgrounds.score)}</div>
-          </div>
-        </div>`).join('');
-
-      return `<button class="legend-item ${hi ? 'highlighted' : ''} ${dim ? 'dimmed' : ''}" data-action="toggle-highlight" data-route="${ev.id}">
+        return `<button class="legend-item ${hi ? 'highlighted' : ''} ${dim ? 'dimmed' : ''}" data-action="toggle-highlight" data-route="${ev.id}">
           <span class="route-dot" style="background:${Config.ROUTE_COLORS[ev.id]}"></span>
           ${ev.id}: ${esc(ev.route.shortName)}
         </button>`;
@@ -4039,6 +4017,28 @@
             <button class="btn btn-sm btn-primary" data-action="select-route" data-route="${ev.id}">Deep Dive &rarr;</button>
           </td>
         </tr>`).join('');
+
+      const mobileCards = sorted.map((ev, idx) => `
+        <div class="mobile-route-card" style="border-left-color:${Config.ROUTE_COLORS[ev.id] || '#1f4d3a'}" data-action="select-route" data-route="${ev.id}">
+          <div class="mobile-route-card-top">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-slate">#${idx + 1}</span>
+                <strong style="font-size:0.9rem;color:var(--ink)">${ev.id}: ${esc(ev.route.shortName)}</strong>
+              </div>
+              <div class="small muted" style="margin-top:3px;">${ev.driving.totalMiles.toLocaleString()} mi &bull; ${ev.driving.moves} moves &bull; ${ev.driving.totalH2H}h &bull; ${ev.driving.redDays === 0 ? '<span style="color:var(--grn);font-weight:700">0 RED</span>' : `<span style="color:var(--red);font-weight:700">${ev.driving.redDays} RED</span>`}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:1.1rem;font-weight:800;color:${scoreColor(ev.composite)};line-height:1.1">${ev.composite}</div>
+              <div style="font-size:0.64rem;color:var(--ink-muted);font-weight:700;text-transform:uppercase">Comp</div>
+            </div>
+          </div>
+          <div class="mobile-route-scores">
+            <div class="mobile-score-box">Drive ${scoreBar(ev.driving.score)}</div>
+            <div class="mobile-score-box">Activities ${scoreBar(ev.activities.score)}</div>
+            <div class="mobile-score-box">Camps ${scoreBar(ev.campgrounds.score)}</div>
+          </div>
+        </div>`).join('');
 
       return `
         <div class="grid-4">
