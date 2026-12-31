@@ -2906,7 +2906,9 @@
     return b || null;
   }
 
-  const Data = { STOPS, STOP_MEDIA, BONUS_CORRIDOR_STOPS, EXTRA_CORRIDOR_ROUTES, BACKUPS, HIGHWAY_VIAS, ROUTES, OFFLINE_ATLAS, getCorridor, getAnyStop, getCorridorOptions };
+  const CAMPGROUND_MEDIA = {"yell_mad":{"img":"https://upload.wikimedia.org/wikipedia/commons/8/8f/Madison_Campground_%2816684264666%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","caption":"Madison Campground (Yellowstone NP)"},"boysen":{"img":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Boysen_Reservoir.jpg/960px-Boysen_Reservoir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","caption":"Boysen State Park"},"glacier_sm":{"img":"https://cdn.recreation.gov/public/2018/10/16/22/54/232492_a1771bc0-6934-40ca-a58b-bf53f660611e_700.webp","caption":"ST. MARY CAMPGROUND (Recreation.gov)"},"devils_tower":{"img":"https://cdn.recreation.gov/public/2019/03/26/14/30/258723_49ba6c24-3afa-41be-b62d-4cd638dc5acf_700.webp","caption":"Belle Fourche River Campground (Recreation.gov)"},"seeley":{"img":"https://cdn.recreation.gov/public/2024/01/11/22/46/10107638_67fab07c-d7ba-437c-81d8-93497f3bbc06_700.webp","caption":"River Point Lolo Campground (MT) (Recreation.gov)"},"fremont":{"img":"https://cdn.recreation.gov/public/2018/08/02/16/27/7ec3e322-c268-4801-8acc-d7983eda2ee8_700.webp","caption":"FREMONT LAKE (Recreation.gov)"},"sawtooths":{"img":"https://cdn.recreation.gov/public/images/64055_700.webp","caption":"EASLEY CAMPGROUND (Recreation.gov)"},"leavenworth":{"img":"https://cdn.recreation.gov/public/2024/09/05/21/26/121440_f42065ea-8326-4675-bc43-f3aa074782d9_700.webp","caption":"EIGHTMILE CAMPGROUND (Recreation.gov)"},"coeur_dalene":{"img":"https://cdn.recreation.gov/public/2020/02/22/18/24/233908_e77c2fe0-07b6-49a1-9d43-3bbdb896d499_700.webp","caption":"BELL BAY CAMPGROUND (Recreation.gov)"},"van_fc":{"img":"https://www.fortcamping.com/wp-content/uploads/2026/10/fort-camping-home-hero-campground-road.jpg","caption":"Official Park Photo (van_fc)"},"herald":{"img":"https://nrs.objectstore.gov.bc.ca/kuwyyf/herald_park_276_gal_RS_8908_6bc6d0c346.jpg","caption":"Official Park Photo (herald)"},"paul_lake":{"img":"https://nrs.objectstore.gov.bc.ca/kuwyyf/paul_lake_park_127_gal_RS_3602_40fc9a8c7b.jpg","caption":"Official Park Photo (paul_lake)"},"van_ge":{"img":"https://nrs.objectstore.gov.bc.ca/kuwyyf/RS_7390_Golden_Ears_gal_e622f8f345.jpg","caption":"Official Park Photo (van_ge)"},"ponderosa":{"img":"https://parksandrecreation.idaho.gov/wp-content/uploads/parks/ponderosa/ponderosa-cabins-1.jpeg","caption":"Official Park Photo (ponderosa)"}};
+
+  const Data = { STOPS, STOP_MEDIA, CAMPGROUND_MEDIA, BONUS_CORRIDOR_STOPS, EXTRA_CORRIDOR_ROUTES, BACKUPS, HIGHWAY_VIAS, ROUTES, OFFLINE_ATLAS, getCorridor, getAnyStop, getCorridorOptions };
   logDiag('Data', `Loaded ${Object.keys(STOPS).length} canonical stops, ${Object.keys(BACKUPS).length} backup sets, ${Object.keys(HIGHWAY_VIAS).length} corridors, ${ROUTES.length} routes`);
 
   /* ============================================================================
@@ -4558,8 +4560,14 @@
         const isOpen = !!state.openDrawers[st.id];
         const cat = Config.CATEGORIES[st.category] || Config.CATEGORIES['Alpine/Lake'];
         const med = st.media || (Data.STOP_MEDIA && Data.STOP_MEDIA[st.id]) || {};
-        const imgHtml = med.img
-          ? `<img src="${esc(med.img)}" alt="${esc(st.cgName)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        const cgMed = (Data.CAMPGROUND_MEDIA && Data.CAMPGROUND_MEDIA[st.id]) || null;
+        const primaryImg = (cgMed && cgMed.img) || med.img;
+        const fallbackImg = (cgMed && cgMed.img && med.img && cgMed.img !== med.img) ? med.img : '';
+        const onErr = fallbackImg
+          ? `if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(fallbackImg)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}`
+          : `this.style.display='none';this.nextElementSibling.style.display='flex';`;
+        const imgHtml = primaryImg
+          ? `<img src="${esc(primaryImg)}" alt="${esc(st.cgName)}" loading="lazy" onerror="${onErr}" />
              <div class="photo-fallback" style="display:none;background:linear-gradient(135deg,${cat.color} 0%,#1e2923 100%)">&#9978;</div>`
           : `<div class="photo-fallback" style="background:linear-gradient(135deg,${cat.color} 0%,#1e2923 100%)">&#9978;</div>`;
 
