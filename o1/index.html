@@ -440,6 +440,86 @@
   }
   .site-pill-btn.rec { border-color: #86efac; background: #f0fdf4; color: #166534; }
   .site-pill-btn.active { border-color: #d97706; background: #fef3c7; color: #92400e; }
+  /* Mobile-Friendly Dropdown Pickers */
+  .picker-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .picker-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 680px) { .picker-grid { grid-template-columns: 1fr; gap: 8px; } }
+  .picker-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .picker-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .mobile-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 34px 8px 11px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+    background-color: var(--surface-alt);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231f4d3a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+    border: 1.5px solid #c5d6cc;
+    border-radius: var(--radius-sm);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .mobile-select:focus {
+    outline: none;
+    border-color: var(--forest);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(31, 77, 58, 0.14);
+  }
+  .step-btn {
+    flex: 0 0 42px;
+    min-height: 44px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--forest);
+    border-radius: var(--radius-sm);
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .step-btn:not(:disabled):hover { border-color: var(--forest); background: var(--forest-bg); }
+  .site-select-box {
+    margin: 10px 0 8px;
+    padding: 9px 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  @media (max-width: 680px) {
+    .mobile-select { font-size: 16px; }
+  }
   .pin-wc {
     background: #c0522b;
     color: #fff;
@@ -861,18 +941,17 @@
     const isFixedJan = cg.windowType === 'fixed_jan';
     const today = getTodayLocal();
 
-    const jumpPills = sched.map(s => `
-      <button class="jump-pill ${s.id === st.id ? 'b-solid-forest' : ''}" style="${s.id === st.id ? 'border-color:var(--forest);' : ''}" data-action="select-stop" data-stop="${s.id}">
-        #${s.num} ${esc(s.short)} (${s.nights}n)${s.isOpenNow && !State.booked[s.id] ? ' &bull; OPEN' : ''}
-      </button>`).join('');
+    const stopOptionsHtml = sched.map(s => {
+      const statusTxt = State.booked[s.id] ? ' ✓ Booked' : (s.isOpenNow ? ' • OPEN' : '');
+      return `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>#${s.num} ${esc(s.short)} (${s.nights}n · ${fmtShort(s.checkIn)})${statusTxt}</option>`;
+    }).join('');
 
-    const switcher = st.campgrounds.map((opt, idx) => {
+    const cgOptionsHtml = st.campgrounds.map((opt, idx) => {
       const optOpen = calcOpenDate(st.checkIn, opt) <= today;
-      return `
-      <button class="cg-tab ${idx === st.cgIdx ? 'active' : ''}" data-action="select-cg" data-stop="${st.id}" data-idx="${idx}">
-        <div>${idx === 0 ? '&#9733; Main' : esc(opt.role)} ${opt.distMi > 0 ? `<span class="xs muted">(${opt.distMi} mi)</span>` : ''} ${optOpen ? '<span class="badge b-solid-forest" style="background:#15803d;font-size:0.62rem;padding:1px 6px;">OPEN</span>' : ''}</div>
-        <div class="xs" style="font-weight:600;opacity:0.9;">${esc(opt.name.split('(')[0].trim())} &bull; ${esc(opt.hookups.split(' ')[0])}</div>
-      </button>`;
+      const roleLbl = idx === 0 ? '★ Main' : opt.role;
+      const distTxt = opt.distMi > 0 ? ` · ${opt.distMi}mi` : '';
+      const openTxt = optOpen ? ' · OPEN' : '';
+      return `<option value="${idx}" ${idx === st.cgIdx ? 'selected' : ''}>${esc(roleLbl)}: ${esc(opt.name.split('(')[0].trim())} (${esc(opt.hookups.split(' ')[0])}${distTxt}${openTxt})</option>`;
     }).join('');
 
     const { recSites, otherSites, allSites } = buildAllSitesForCg(cg);
@@ -880,10 +959,13 @@
     const selKey = State.selectedSiteKey[cgKey] || recSites[0].key;
     const selSite = allSites.find(s => s.key === selKey) || recSites[0];
 
-    const sitePillsHtml = [
-      ...recSites.map(s => `<button class="site-pill-btn rec ${s.key === selSite.key ? 'active' : ''}" data-action="select-site" data-stop="${st.id}" data-site="${s.key}">&#9733; #${s.rank}: ${esc(s.label)} (${s.total})</button>`),
-      ...otherSites.slice(0, 4).map(s => `<button class="site-pill-btn ${s.key === selSite.key ? 'active' : ''}" data-action="select-site" data-stop="${st.id}" data-site="${s.key}">${esc(s.label)} (${s.total})</button>`)
-    ].join('');
+    const siteOptionsHtml = `
+      <optgroup label="★ Recommended 25' Airstream Sites">
+        ${recSites.map(s => `<option value="${s.key}" ${s.key === selSite.key ? 'selected' : ''}>★ #${s.rank}: ${esc(s.label)} — Score ${s.total}/100</option>`).join('')}
+      </optgroup>
+      <optgroup label="● Standard / Other Campground Sites">
+        ${otherSites.map(s => `<option value="${s.key}" ${s.key === selSite.key ? 'selected' : ''}>● ${esc(s.label)} — Score ${s.total}/100</option>`).join('')}
+      </optgroup>`;
 
     const barRow = (lbl, val, color) => `
       <div class="mini-bar-row">
@@ -929,7 +1011,22 @@
     const nextStop = activeIdx < sched.length - 1 ? sched[activeIdx + 1] : null;
 
     return `
-      <div class="jump-strip">${jumpPills}</div>
+      <div class="picker-card">
+        <div class="picker-grid">
+          <div>
+            <label class="picker-label" for="stopSelect">1. Choose Stop (${activeIdx + 1} of ${sched.length})</label>
+            <div class="picker-row">
+              <button class="step-btn" ${prevStop ? `data-action="select-stop" data-stop="${prevStop.id}"` : 'disabled'} aria-label="Previous stop">&lsaquo;</button>
+              <select id="stopSelect" class="mobile-select" aria-label="Choose Route O1 stop">${stopOptionsHtml}</select>
+              <button class="step-btn" ${nextStop ? `data-action="select-stop" data-stop="${nextStop.id}"` : 'disabled'} aria-label="Next stop">&rsaquo;</button>
+            </div>
+          </div>
+          <div>
+            <label class="picker-label" for="cgSelect">2. Main or Backup Campground</label>
+            <select id="cgSelect" class="mobile-select" data-stop="${st.id}" aria-label="Choose campground">${cgOptionsHtml}</select>
+          </div>
+        </div>
+      </div>
 
       <article class="card" id="stop-${st.id}">
         <div class="between">
@@ -945,10 +1042,8 @@
           <button class="check-btn ${isBooked ? 'checked' : ''}" data-action="toggle-booked" data-stop="${st.id}">${isBooked ? '&#10003; Booked' : 'Mark Booked'}</button>
         </div>
 
-        <div class="cg-switcher">${switcher}</div>
-
         <!-- MAP-FIRST CAMPSITE OVERLAY (ALL SITES + HIGHLIGHTED RECOMMENDED SITES) -->
-        <div class="sat-map-box" style="margin-top:4px;">
+        <div class="sat-map-box" style="margin-top:10px;">
           <div class="sat-map-bar">
             <strong>&#128752; Tap Any Site Pin — ${esc(cg.name)}</strong>
             <div class="flex-wrap">
@@ -964,8 +1059,11 @@
             : `<div id="activeSatMap" class="sat-canvas" style="height:310px;"></div>`}
         </div>
 
-        <!-- CLICKABLE SITE SELECTOR PILLS (SYNCED WITH MAP PINS) -->
-        <div class="site-pill-strip">${sitePillsHtml}</div>
+        <!-- MOBILE-FRIENDLY CAMPSITE DROPDOWN (SYNCED WITH MAP PINS) -->
+        <div class="site-select-box">
+          <label class="picker-label" for="siteSelect">3. Select Campsite on Map (${recSites.length} Recommended &middot; ${otherSites.length} Standard)</label>
+          <select id="siteSelect" class="mobile-select" data-stop="${st.id}" aria-label="Select campsite">${siteOptionsHtml}</select>
+        </div>
 
         <!-- DETAILED OVERVIEW OF CLICKED SPOT -->
         ${selectedSpotPanel}
@@ -1228,9 +1326,23 @@
   });
 
   document.addEventListener('change', (e) => {
-    if (e.target && e.target.id === 'startDateInput' && e.target.value) {
+    if (!e.target) return;
+    if (e.target.id === 'startDateInput' && e.target.value) {
       State.startDate = e.target.value;
       saveState();
+      render();
+    } else if (e.target.id === 'stopSelect' && e.target.value) {
+      State.activeStopId = e.target.value;
+      render();
+    } else if (e.target.id === 'cgSelect') {
+      const sid = e.target.getAttribute('data-stop') || State.activeStopId;
+      State.selectedCgIdx[sid] = parseInt(e.target.value, 10) || 0;
+      saveState();
+      render();
+    } else if (e.target.id === 'siteSelect') {
+      const sid = e.target.getAttribute('data-stop') || State.activeStopId;
+      const cgIdx = State.selectedCgIdx[sid] || 0;
+      State.selectedSiteKey[`${sid}:${cgIdx}`] = e.target.value;
       render();
     }
   });
