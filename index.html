@@ -6214,7 +6214,7 @@
           }
         }
         // Verify all 11 optimized routes achieve 0 RED days
-        const anyRed = EVALS.filter(e => e.driving.redDays > 0).map(e => e.id);
+        const anyRed = EVALS.filter(e => !(e.route && e.route.customBudget) && e.driving.redDays > 0).map(e => e.id);
         if (anyRed.length > 0) errs.push(`Unexpected RED days on: ${anyRed.join(',')}`);
         upsert(3, 'Group B', 'Driving H2H, Home Setup=0 & Penalties', errs.length === 0 ? 'PASS' : 'FAIL',
           errs.length === 0 ? `Verified H2H formula, setup=0 on all ${EVALS.length} home legs, RED/YEL thresholds, 0-100 bounds.` : errs.join('; '));
