@@ -1813,7 +1813,8 @@
       O8: '#5a6b2c',
       O9: '#d95d39',
       O10: '#7c3aed',
-      S1: '#e07a5f'
+      S1: '#e07a5f',
+      S2: '#0e7490'
     },
     TILES: {
       google: {
@@ -2280,24 +2281,8 @@
       bookingEase: 64, bookingRisk: 'Moderate', bookingWindow: '6 months rolling (Recreation.gov)',
       rigNotes: 'Shaded cottonwood riverfront loops 10 min from Quarry Visitor Center; level 40\'+ pads (dry camp, dump near Split Mountain).'
     },
-    jasper: {
-      id: 'jasper', name: 'Jasper NP / Whistlers CG', short: 'Jasper NP', state: 'AB',
-      lat: 52.8469, lng: -118.0815, category: 'Alpine/Lake',
-      uniqueness: 96, scenery: 99, family: 94,
-      whySpecial: 'Icefields Parkway drive, Athabasca Glacier Ice Explorer, Maligne Lake cruise to Spirit Island & Jasper SkyTram.',
-      cgName: 'Whistlers Campground (Parks Canada)', naturalness: 89, hookups: 'W&E', electric: true,
-      bookingEase: 22, bookingRisk: 'Extreme', bookingWindow: 'Late Jan (Parks Canada 8am MT)',
-      rigNotes: 'Newly renovated 30/50A pull-through & full-service loops; 47\' combined fits easily. Confirm seasonal loop availability.'
-    },
-    philipsburg_mt: {
-      id: 'philipsburg_mt', name: 'Philipsburg / Georgetown Lake', short: 'Philipsburg, MT', state: 'MT',
-      lat: 46.3324, lng: -113.2945, category: 'Mega-Geology',
-      uniqueness: 91, scenery: 89, family: 95,
-      whySpecial: 'Shortest Bear Lake -> CDA midpoint via I-15/I-90! Screen real Montana sapphires at Gem Mountain, visit The Sweet Palace candy emporium & camp beside alpine Georgetown Lake.',
-      cgName: 'Piney Campground (Georgetown Lake, USFS)', naturalness: 88, hookups: 'Dry', electric: false,
-      bookingEase: 58, bookingRisk: 'Moderate', bookingWindow: '6 months rolling (Recreation.gov)',
-      rigNotes: 'Forested lakeside USFS loops 15 min south of Philipsburg; 40\'+ paved pads fit 25\' Airstream easily.'
-    }
+    jasper: {"id": "jasper", "name": "Jasper NP / Whistlers CG", "short": "Jasper NP", "state": "AB", "lat": 52.8469, "lng": -118.0815, "category": "Alpine/Lake", "uniqueness": 96, "scenery": 99, "family": 94, "whySpecial": "Icefields Parkway drive, Athabasca Glacier Ice Explorer, Maligne Lake cruise to Spirit Island & Jasper SkyTram.", "cgName": "Whistlers Campground (Parks Canada)", "naturalness": 89, "hookups": "W&E", "electric": true, "bookingEase": 22, "bookingRisk": "Extreme", "bookingWindow": "Late Jan (Parks Canada 8am MT)", "rigNotes": "Newly renovated 30/50A pull-through & full-service loops; 47' combined fits easily. Confirm seasonal loop availability."},
+    philipsburg_mt: {"id": "philipsburg_mt", "name": "Philipsburg / Georgetown Lake", "short": "Philipsburg, MT", "state": "MT", "lat": 46.3324, "lng": -113.2945, "category": "Mega-Geology", "uniqueness": 91, "scenery": 89, "family": 95, "whySpecial": "Shortest Bear Lake -> CDA midpoint via I-15/I-90! Screen real Montana sapphires at Gem Mountain, visit The Sweet Palace candy emporium & camp beside alpine Georgetown Lake.", "cgName": "Piney Campground (Georgetown Lake, USFS)", "naturalness": 88, "hookups": "Dry", "electric": false, "bookingEase": 58, "bookingRisk": "Moderate", "bookingWindow": "6 months rolling (Recreation.gov)", "rigNotes": "Forested lakeside USFS loops 15 min south of Philipsburg; 40'+ paved pads fit 25' Airstream easily."}
   };
 
   // Real local backup campgrounds (2-4 per stop) with actual Western US/Canada GPS coordinates
@@ -2533,14 +2518,8 @@
       { name: 'Red Fleet State Park (Dinosaur Trackway)', lat: 40.5798, lng: -109.4242, naturalness: 88, hookups: 'W&E', electric: true, bookingEase: 72, bookingRisk: 'Low', bookingWindow: '4 months (ReserveAmerica)', rigNotes: 'Red sandstone mesas & hikeable real dinosaur footprint trackway 18 min north.' },
       { name: 'Vernal / Dinosaurland KOA Holiday', lat: 40.4556, lng: -109.5122, naturalness: 60, hookups: 'Full', electric: true, bookingEase: 80, bookingRisk: 'Low', bookingWindow: '12 months (KOA)', rigNotes: 'Big-rig 50A pull-throughs & pool 18 min west in Vernal.' }
     ],
-    jasper: [
-      { name: 'Wapiti Campground (Jasper NP)', lat: 52.8388, lng: -118.0748, naturalness: 90, hookups: 'W&E', electric: true, bookingEase: 28, bookingRisk: 'Extreme', bookingWindow: 'Late Jan (Parks Canada 8am MT)', rigNotes: 'Scenic Athabasca River loops with 15/30A power; check wildfire recovery opening status.' },
-      { name: 'Pocahontas Campground (Jasper NP)', lat: 53.1972, lng: -117.9219, naturalness: 88, hookups: 'Dry', electric: false, bookingEase: 40, bookingRisk: 'High', bookingWindow: 'Late Jan (Parks Canada 8am MT)', rigNotes: 'Quiet east-park gate near Miette Hot Springs; dry camp with 35\'+ sites.' }
-    ],
-    philipsburg_mt: [
-      { name: 'Fairmont RV Resort (Hot Springs)', lat: 46.0422, lng: -112.8091, naturalness: 64, hookups: 'Full', electric: true, bookingEase: 82, bookingRisk: 'Low', bookingWindow: '12 months (Direct)', rigNotes: 'Full 50A pull-throughs 35 min SE near I-90 & Fairmont Hot Springs pools.' },
-      { name: 'Phillipsburg Bay Campground (USFS)', lat: 46.2121, lng: -113.2856, naturalness: 89, hookups: 'Dry', electric: false, bookingEase: 62, bookingRisk: 'Moderate', bookingWindow: '6 months rolling (Recreation.gov)', rigNotes: 'Quiet timbered shoreline loops on Georgetown Lake; level pads for 25\' trailers.' }
-    ]
+    jasper: [{"name": "Wapiti Campground (Jasper NP)", "lat": 52.8388, "lng": -118.0748, "naturalness": 90, "hookups": "W&E", "electric": true, "bookingEase": 28, "bookingRisk": "Extreme", "bookingWindow": "Late Jan (Parks Canada 8am MT)", "rigNotes": "Scenic Athabasca River loops with 15/30A power; check wildfire recovery opening status."}, {"name": "Pocahontas Campground (Jasper NP)", "lat": 53.1972, "lng": -117.9219, "naturalness": 88, "hookups": "Dry", "electric": false, "bookingEase": 40, "bookingRisk": "High", "bookingWindow": "Late Jan (Parks Canada 8am MT)", "rigNotes": "Quiet east-park gate near Miette Hot Springs; dry camp with 35'+ sites."}],
+    philipsburg_mt: [{"name": "Fairmont RV Resort (Hot Springs)", "lat": 46.0422, "lng": -112.8091, "naturalness": 64, "hookups": "Full", "electric": true, "bookingEase": 82, "bookingRisk": "Low", "bookingWindow": "12 months (Direct)", "rigNotes": "Full 50A pull-throughs 35 min SE near I-90 & Fairmont Hot Springs pools."}, {"name": "Phillipsburg Bay Campground (USFS)", "lat": 46.2121, "lng": -113.2856, "naturalness": 89, "hookups": "Dry", "electric": false, "bookingEase": 62, "bookingRisk": "Moderate", "bookingWindow": "6 months rolling (Recreation.gov)", "rigNotes": "Quiet timbered shoreline loops on Georgetown Lake; level pads for 25' trailers."}]
   };
 
   // Bidirectional highway corridor waypoints (keyed as idA|idB; getCorridor auto-reverses if queried idB|idA)
@@ -2684,8 +2663,8 @@
     'cody|home': [[44.5048,-109.2571],[44.5008,-109.1879],[44.5217,-109.0719],[44.5116,-109.0261],[44.4084,-109.0061],[44.388,-108.9806],[44.3135,-108.9392],[44.2375,-108.8295],[44.2213,-108.8332],[44.1984,-108.8692],[44.1604,-108.8751],[44.1184,-108.7915],[44.0069,-108.6639],[43.9139,-108.4952],[43.8532,-108.4616],[43.7893,-108.4667],[43.7619,-108.4514],[43.6641,-108.2676],[43.6402,-108.2518],[43.6461,-108.212],[43.6186,-108.2226],[43.561,-108.2082],[43.5392,-108.1806],[43.5252,-108.175],[43.513,-108.1849],[43.4968,-108.1586],[43.4777,-108.1708],[43.4098,-108.1742],[43.3634,-108.1153],[43.2963,-108.1289],[43.2635,-108.1118],[43.2355,-108.1105],[43.2215,-107.9736],[43.1899,-107.9028],[43.1717,-107.8313],[43.1615,-107.7166],[43.1403,-107.6465],[43.1363,-107.4028],[43.0776,-107.2847],[43.0661,-107.1672],[43.0406,-107.0694],[43.0255,-106.9481],[43.0347,-106.8632],[43.0284,-106.7694],[42.9599,-106.6585],[42.8607,-106.4005],[42.8664,-106.3479],[42.8572,-106.3326],[42.8558,-106.2775],[42.8387,-106.1968],[42.8369,-105.8614],[42.8187,-105.7545],[42.8207,-105.7181],[42.8009,-105.6543],[42.7813,-105.5166],[42.7801,-105.4463],[42.7388,-105.3946],[42.7376,-105.3553],[42.7095,-105.2721],[42.6748,-105.2171],[42.6438,-105.1883],[42.6318,-105.1503],[42.552,-105.0386],[42.5207,-105.026],[42.4889,-105.0335],[42.4651,-105.0279],[42.382,-105.0465],[42.2826,-105.0491],[42.1942,-105.0049],[42.1351,-105.0012],[42.0995,-104.9874],[42.0732,-104.9663],[41.9462,-104.9493],[41.9222,-104.939],[41.8821,-104.882],[41.7918,-104.7917],[41.7747,-104.7962],[41.7575,-104.8319],[41.7106,-104.8367],[41.6941,-104.8292],[41.5228,-104.9],[41.4784,-104.8962],[41.4407,-104.8777],[41.3404,-104.8674],[41.2516,-104.8385],[41.1426,-104.8396],[41.0824,-104.8541],[41.0567,-104.8842],[41.0232,-104.9026],[40.7619,-104.992],[40.6942,-105.0007],[40.3829,-104.9937],[40.3422,-104.9805],[40.0029,-104.9808],[39.9092,-104.991],[39.8068,-104.9833],[39.7719,-104.9906],[39.7465,-105.0184],[39.7052,-104.9957],[39.6755,-104.9314],[39.5783,-104.8756],[39.519,-104.8674],[39.4308,-104.8794],[39.3722,-104.8561]],
     'dinosaur_nm|craters_moon': [[40.4404,-109.3016],[40.4555,-109.5287],[40.6062,-109.4981],[40.8842,-109.4521],[40.9964,-109.5892],[41.3045,-109.5612],[41.5284,-109.4662],[41.5646,-109.5509],[41.5437,-109.9147],[41.6524,-110.2215],[41.7922,-110.5382],[41.9462,-110.7541],[42.1645,-111.0452],[42.3222,-111.2981],[42.6542,-111.6042],[42.6184,-112.0124],[42.6488,-112.1922],[42.8713,-112.4455],[43.0684,-112.4312],[43.1905,-112.3452],[43.3682,-112.6624],[43.4742,-112.9215],[43.5884,-113.1622],[43.6366,-113.3005],[43.5412,-113.4425],[43.4616,-113.5625]],
     'lewis_clark|yell_mad': [[45.8224,-111.8648],[45.8622,-111.7345],[45.8914,-111.5522],[45.7742,-111.5924],[45.6024,-111.6852],[45.3488,-111.7295],[45.1642,-111.6522],[44.9784,-111.5842],[44.8242,-111.4215],[44.7812,-111.2145],[44.6621,-111.1041],[44.6484,-110.8582]],
-    'bear_lake|philipsburg_mt': [[41.9469,-111.3912],[42.2266,-111.4018],[42.6552,-111.6047],[42.8713,-112.4455],[43.4917,-112.0339],[44.1791,-112.2300],[44.5646,-112.3292],[45.2163,-112.6375],[45.9983,-112.7420],[46.1285,-112.9422],[46.2121,-113.2856],[46.3324,-113.2945]],
-    'philipsburg_mt|coeur_dalene': [[46.3324,-113.2945],[46.6669,-113.1489],[46.7155,-113.6662],[46.8721,-113.9940],[47.0182,-114.2305],[47.2007,-114.8925],[47.3025,-115.1050],[47.4549,-115.6975],[47.4741,-115.9280],[47.5382,-116.1200],[47.6777,-116.7805],[47.9677,-116.5551]],
+    'bear_lake|philipsburg_mt': [[41.9469,-111.3912],[42.2266,-111.4018],[42.6552,-111.6047],[42.8713,-112.4455],[43.4917,-112.0339],[44.1791,-112.23],[44.5646,-112.3292],[45.2163,-112.6375],[45.9983,-112.742],[46.1285,-112.9422],[46.2121,-113.2856],[46.3324,-113.2945]],
+    'philipsburg_mt|coeur_dalene': [[46.3324,-113.2945],[46.6669,-113.1489],[46.7155,-113.6662],[46.8721,-113.994],[47.0182,-114.2305],[47.2007,-114.8925],[47.3025,-115.105],[47.4549,-115.6975],[47.4741,-115.928],[47.5382,-116.12],[47.6777,-116.7805],[47.9677,-116.5551]],
     'bear_lake|lewis_clark': [[41.9469,-111.3912],[41.989,-111.4113],[42.0653,-111.3883],[42.1843,-111.4013],[42.2874,-111.3984],[42.3173,-111.3255],[42.3177,-111.2978],[42.3437,-111.2976],[42.4359,-111.3431],[42.5293,-111.4053],[42.572,-111.4751],[42.6346,-111.5284],[42.6615,-111.6397],[42.649,-111.7166],[42.6495,-111.8866],[42.622,-111.9263],[42.6167,-111.9778],[42.6274,-112.1691],[42.6591,-112.1902],[42.663,-112.2118],[42.7882,-112.2349],[42.7987,-112.2549],[42.7959,-112.3542],[42.8026,-112.3698],[42.8332,-112.4079],[42.912,-112.4405],[42.9412,-112.4387],[43.0079,-112.4085],[43.1759,-112.3834],[43.3364,-112.2379],[43.4086,-112.1631],[43.4883,-112.0564],[43.5043,-112.055],[43.5485,-111.9983],[43.7003,-111.8978],[43.7935,-111.8184],[43.8471,-111.8075],[43.8675,-111.7646],[43.8978,-111.7334],[43.9584,-111.6951],[43.9699,-111.639],[44.0154,-111.5212],[44.0676,-111.4565],[44.0975,-111.4553],[44.1656,-111.4234],[44.1899,-111.4448],[44.2734,-111.469],[44.3211,-111.4522],[44.361,-111.4043],[44.4068,-111.3757],[44.5151,-111.3272],[44.571,-111.3373],[44.6259,-111.3347],[44.634,-111.3272],[44.6615,-111.3627],[44.6677,-111.3967],[44.6994,-111.4587],[44.7154,-111.4712],[44.7622,-111.4667],[44.8328,-111.4883],[44.8696,-111.562],[44.9123,-111.6008],[44.9522,-111.6173],[44.9809,-111.6474],[45.0986,-111.6488],[45.1479,-111.6785],[45.2816,-111.6809],[45.3336,-111.7012],[45.3506,-111.7326],[45.4623,-111.73],[45.5145,-111.6872],[45.5354,-111.7002],[45.5707,-111.6906],[45.7078,-111.7884],[45.8145,-111.7455],[45.8224,-111.8648]],
     'ponderosa|leavenworth': [[44.9296,-116.0772],[44.9222,-116.0905],[44.9123,-116.0905],[44.9118,-116.118],[44.9311,-116.1641],[44.967,-116.1807],[44.9557,-116.2319],[44.9711,-116.2813],[45.0425,-116.2805],[45.0974,-116.3077],[45.118,-116.3031],[45.1359,-116.2829],[45.1498,-116.2963],[45.2112,-116.3132],[45.3044,-116.3623],[45.3299,-116.3471],[45.3705,-116.3585],[45.4263,-116.3121],[45.436,-116.3195],[45.4713,-116.3048],[45.4897,-116.318],[45.508,-116.294],[45.5195,-116.3055],[45.5585,-116.2979],[45.5701,-116.3049],[45.5993,-116.2711],[45.6098,-116.2742],[45.6244,-116.3029],[45.6377,-116.2828],[45.6985,-116.3162],[45.7195,-116.3133],[45.7277,-116.3011],[45.7396,-116.3121],[45.7599,-116.3065],[45.8148,-116.2771],[45.8334,-116.2405],[45.8721,-116.2355],[45.9076,-116.1708],[45.9396,-116.1706],[45.9681,-116.2715],[45.9975,-116.3255],[46.0246,-116.3277],[46.0483,-116.3452],[46.071,-116.3415],[46.1051,-116.356],[46.1213,-116.3529],[46.1495,-116.3831],[46.1944,-116.4009],[46.2374,-116.4689],[46.2344,-116.5625],[46.25,-116.5998],[46.2681,-116.6083],[46.3238,-116.5811],[46.3597,-116.632],[46.3721,-116.6538],[46.3731,-116.6812],[46.3585,-116.7892],[46.4452,-116.8151],[46.4489,-116.8765],[46.4264,-116.9239],[46.4357,-116.9574],[46.4307,-116.9908],[46.4601,-116.9592],[46.4621,-117.0165],[46.4861,-117.0698],[46.5427,-117.0888],[46.5661,-117.116],[46.5714,-117.144],[46.592,-117.173],[46.6164,-117.1607],[46.6664,-117.1987],[46.708,-117.2035],[46.7125,-117.2171],[46.7583,-117.2417],[46.7598,-117.2617],[46.7882,-117.3082],[46.8724,-117.3563],[46.8591,-117.3963],[46.8622,-117.4485],[46.8037,-117.5591],[46.8133,-117.5933],[46.8138,-117.6662],[46.8028,-117.7584],[46.8136,-117.8102],[46.7849,-117.9397],[46.7629,-117.9834],[46.7804,-118.0922],[46.7691,-118.1534],[46.7417,-118.2265],[46.7596,-118.3248],[46.7783,-118.3782],[46.7952,-118.3965],[46.7946,-119.0139],[46.8117,-119.1335],[46.8867,-119.1331],[46.8982,-119.1445],[46.9608,-119.1181],[46.9918,-119.1183],[47.1,-119.2446],[47.1055,-119.837],[47.1192,-119.8535],[47.1613,-119.8535],[47.1653,-119.9392],[47.2329,-119.9393],[47.2433,-119.9781],[47.2304,-120.0025],[47.243,-120.0726],[47.2548,-120.0771],[47.2907,-120.0651],[47.3269,-120.0753],[47.3612,-120.113],[47.3941,-120.2811],[47.4207,-120.297],[47.4678,-120.2996],[47.4842,-120.4064],[47.5257,-120.4658],[47.5357,-120.5521],[47.5895,-120.6293],[47.5962,-120.6615]],
     'paul_lake|banff_pm': [[50.7429,-120.1194],[50.7484,-120.1044],[50.7526,-120.1101],[50.7318,-120.0338],[50.7289,-119.9589],[50.6958,-119.9113],[50.6994,-119.8638],[50.6877,-119.8531],[50.6979,-119.8286],[50.6851,-119.8161],[50.8266,-119.6705],[50.8927,-119.5197],[50.8769,-119.4714],[50.8788,-119.3948],[50.8561,-119.3672],[50.8433,-119.3298],[50.8096,-119.3201],[50.774,-119.3406],[50.7301,-119.3156],[50.6982,-119.3314],[50.6926,-119.3103],[50.7089,-119.2315],[50.747,-119.2263],[50.7844,-119.1652],[50.7949,-119.1261],[50.7895,-119.0799],[50.83,-119.0174],[50.8388,-118.9649],[50.8824,-118.9123],[50.8905,-118.8338],[50.9465,-118.7753],[51.0018,-118.678],[51.0013,-118.6537],[50.9712,-118.59],[50.9762,-118.5248],[50.9505,-118.4835],[50.9354,-118.4845],[50.9277,-118.4735],[50.9373,-118.4314],[50.9625,-118.3852],[50.9939,-118.246],[51.0104,-118.2132],[50.9926,-118.1391],[51.0168,-118.0819],[51.0528,-117.937],[51.08,-117.9282],[51.1194,-117.8874],[51.1367,-117.8808],[51.1681,-117.7853],[51.1877,-117.7505],[51.203,-117.7431],[51.2165,-117.6885],[51.2457,-117.6371],[51.2692,-117.504],[51.2991,-117.5198],[51.3122,-117.5147],[51.3298,-117.4465],[51.3451,-117.4344],[51.3789,-117.4528],[51.3868,-117.4483],[51.4091,-117.4711],[51.4744,-117.4824],[51.5018,-117.4616],[51.5121,-117.4403],[51.4798,-117.3616],[51.4939,-117.2956],[51.4749,-117.2232],[51.4962,-117.2225],[51.4856,-117.163],[51.4276,-117.0611],[51.3008,-116.9632],[51.3058,-116.8749],[51.2791,-116.8117],[51.2809,-116.784],[51.217,-116.5843],[51.2234,-116.5731],[51.2702,-116.5982],[51.2819,-116.5828],[51.3236,-116.5743],[51.3305,-116.555],[51.3973,-116.4941],[51.4307,-116.4129],[51.4582,-116.2694],[51.4448,-116.248],[51.4422,-116.2035],[51.4248,-116.1612],[51.3563,-116.0828],[51.3519,-116.0174]],
@@ -2927,48 +2906,255 @@
       ]
     },
     {
-      id: 'S1',
-      name: "S1 Custom: Bear Lake, CDA, Lv, 5n Van, 8n Banff, 2n Jasper, Glacier, 4n Yell & Teton",
-      shortName: "S1 Custom: Jasper + Glacier + Teton (29n)",
-      customBudget: true,
-      expectedNights: 29,
-      syncType: "Paul Lake PP / Kamloops (Tue Jul 13 RM Train Sync)",
-      highlights: "Custom 29-night Rocky Mountaineer-synced route! Shift start 1 day earlier to Fri Jul 2, 2027 so Vancouver -> Kamloops aligns with the Tue Jul 13 eastbound First Passage to the West departure (arriving Banff Wed Jul 14, straight home from Grand Teton Sat Jul 31). Hits Bear Lake (1n), McCall (1n), CDA (2n), Leavenworth (2n), Vancouver (5n), Kamloops Sync (1n), Banff (8n), Jasper (2n), Glacier (2n), Yellowstone (4n) & Grand Teton (1n).",
-      legs: [
-        { to: 'bear_lake', nights: 1, miles: 448, carHrs: 7.0, diff: 2.0, needsDump: false, delayHrs: 0.25, roadNote: "I-25 N -> I-80 W -> UT-30 Bear Lake" },
-        { to: 'ponderosa', nights: 1, miles: 366, carHrs: 6.2, diff: 2.6, needsDump: false, delayHrs: 0.2, roadNote: "I-84 W -> ID-55 N Payette River Canyon (Transition)" },
-        { to: 'coeur_dalene', nights: 2, miles: 298, carHrs: 5.8, diff: 2.5, needsDump: false, delayHrs: 0.2, roadNote: "US-95 N Salmon River / White Bird Grade -> CDA" },
-        { to: 'leavenworth', nights: 2, miles: 226, carHrs: 4.5, diff: 2.3, needsDump: false, delayHrs: 0.2, roadNote: "I-90 W -> US-2 W across Columbia Plateau to Leavenworth" },
-        { to: 'van_fc', nights: 5, miles: 192, carHrs: 4.3, diff: 2.8, needsDump: false, delayHrs: 0.75, roadNote: "US-2 Stevens Pass -> I-5 N -> Peace Arch Border" },
-        { to: 'paul_lake', nights: 1, miles: 215, carHrs: 3.6, diff: 2.7, needsDump: false, delayHrs: 0.25, roadNote: "BC-1 -> Coquihalla Hwy 5 -> Kamloops (RM Train Day 1 · Tue Jul 13)" },
-        { to: 'banff_pm', nights: 8, miles: 276, carHrs: 4.8, diff: 3.2, needsDump: false, delayHrs: 0.3, roadNote: "BC-1 E Rogers Pass -> Bow Valley Pkwy (RM Train Day 2 · Wed Jul 14)" },
-        { to: 'jasper', nights: 2, miles: 145, carHrs: 3.3, diff: 2.7, needsDump: true, delayHrs: 0.25, roadNote: "AB-93 N Icefields Parkway -> Athabasca Glacier -> Jasper" },
-        { to: 'glacier_sm', nights: 2, miles: 425, carHrs: 7.2, diff: 2.8, needsDump: false, delayHrs: 0.55, roadNote: "AB-93 S -> AB-1 E -> AB-2 S -> US-89 (Piegan Border)" },
-        { to: 'yell_mad', nights: 4, miles: 348, carHrs: 5.9, diff: 2.1, needsDump: true, delayHrs: 0.25, roadNote: "US-89 S -> I-15 S -> I-90 E -> US-191 S" },
-        { to: 'teton', nights: 1, miles: 78, carHrs: 2.0, diff: 1.8, needsDump: false, delayHrs: 0.2, roadNote: "US-191/89 S -> Yellowstone South Entrance -> Colter Bay" },
-        { to: 'home', nights: 0, miles: 548, carHrs: 8.9, diff: 2.3, needsDump: true, delayHrs: 0.35, roadNote: "US-287 S (Togwotee Pass / Rawlins) -> I-80 E -> I-25 S Home (Straight Finale)" }
+      "id": "S1",
+      "name": "S1 Custom: Bear Lake, CDA, Lv, 5n Van, 8n Banff, 2n Jasper, Glacier, 4n Yell & Teton",
+      "shortName": "S1 Custom: Jasper + Glacier + Teton (29n)",
+      "customBudget": true,
+      "expectedNights": 29,
+      "syncType": "Paul Lake PP / Kamloops (Tue Jul 13 RM Train Sync)",
+      "highlights": "Custom 29-night Rocky Mountaineer-synced route! Shift start 1 day earlier to Fri Jul 2, 2027 so Vancouver -> Kamloops aligns with the Tue Jul 13 eastbound First Passage to the West departure (arriving Banff Wed Jul 14, straight home from Grand Teton Sat Jul 31). Hits Bear Lake (1n), McCall (1n), CDA (2n), Leavenworth (2n), Vancouver (5n), Kamloops Sync (1n), Banff (8n), Jasper (2n), Glacier (2n), Yellowstone (4n) & Grand Teton (1n).",
+      "legs": [
+        {
+          "to": "bear_lake",
+          "nights": 1,
+          "miles": 448,
+          "carHrs": 7.0,
+          "diff": 2.0,
+          "needsDump": false,
+          "delayHrs": 0.25,
+          "roadNote": "I-25 N -> I-80 W -> UT-30 Bear Lake"
+        },
+        {
+          "to": "ponderosa",
+          "nights": 1,
+          "miles": 366,
+          "carHrs": 6.2,
+          "diff": 2.6,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "I-84 W -> ID-55 N Payette River Canyon (Transition)"
+        },
+        {
+          "to": "coeur_dalene",
+          "nights": 2,
+          "miles": 298,
+          "carHrs": 5.8,
+          "diff": 2.5,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "US-95 N Salmon River / White Bird Grade -> CDA"
+        },
+        {
+          "to": "leavenworth",
+          "nights": 2,
+          "miles": 226,
+          "carHrs": 4.5,
+          "diff": 2.3,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "I-90 W -> US-2 W across Columbia Plateau to Leavenworth"
+        },
+        {
+          "to": "van_fc",
+          "nights": 5,
+          "miles": 192,
+          "carHrs": 4.3,
+          "diff": 2.8,
+          "needsDump": false,
+          "delayHrs": 0.75,
+          "roadNote": "US-2 Stevens Pass -> I-5 N -> Peace Arch Border"
+        },
+        {
+          "to": "paul_lake",
+          "nights": 1,
+          "miles": 215,
+          "carHrs": 3.6,
+          "diff": 2.7,
+          "needsDump": false,
+          "delayHrs": 0.25,
+          "roadNote": "BC-1 -> Coquihalla Hwy 5 -> Kamloops (RM Train Day 1 · Tue Jul 13)"
+        },
+        {
+          "to": "banff_pm",
+          "nights": 8,
+          "miles": 276,
+          "carHrs": 4.8,
+          "diff": 3.2,
+          "needsDump": false,
+          "delayHrs": 0.3,
+          "roadNote": "BC-1 E Rogers Pass -> Bow Valley Pkwy (RM Train Day 2 · Wed Jul 14)"
+        },
+        {
+          "to": "jasper",
+          "nights": 2,
+          "miles": 145,
+          "carHrs": 3.3,
+          "diff": 2.7,
+          "needsDump": true,
+          "delayHrs": 0.25,
+          "roadNote": "AB-93 N Icefields Parkway -> Athabasca Glacier -> Jasper"
+        },
+        {
+          "to": "glacier_sm",
+          "nights": 2,
+          "miles": 425,
+          "carHrs": 7.2,
+          "diff": 2.8,
+          "needsDump": false,
+          "delayHrs": 0.55,
+          "roadNote": "AB-93 S -> AB-1 E -> AB-2 S -> US-89 (Piegan Border)"
+        },
+        {
+          "to": "yell_mad",
+          "nights": 4,
+          "miles": 348,
+          "carHrs": 5.9,
+          "diff": 2.1,
+          "needsDump": true,
+          "delayHrs": 0.25,
+          "roadNote": "US-89 S -> I-15 S -> I-90 E -> US-191 S"
+        },
+        {
+          "to": "teton",
+          "nights": 1,
+          "miles": 78,
+          "carHrs": 2.0,
+          "diff": 1.8,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "US-191/89 S -> Yellowstone South Entrance -> Colter Bay"
+        },
+        {
+          "to": "home",
+          "nights": 0,
+          "miles": 548,
+          "carHrs": 8.9,
+          "diff": 2.3,
+          "needsDump": true,
+          "delayHrs": 0.35,
+          "roadNote": "US-287 S (Togwotee Pass / Rawlins) -> I-80 E -> I-25 S Home (Straight Finale)"
+        }
       ]
     },
     {
-      id: 'S2',
-      name: "S2 Custom: Shortest Bear Lake->CDA, 8n Van, Fri Jul 16 RM Sync, 8n Banff, Glacier, 4n Yell & Teton",
-      shortName: "S2 Custom: 8n Van + 8n Banff + Glacier (30n)",
-      customBudget: true,
-      expectedNights: 30,
-      syncType: "Paul Lake PP / Kamloops (Fri Jul 16 RM Train Sync)",
-      highlights: "Exact Jul 2 -> Aug 1 (30-night) Rocky Mountaineer-synced route! Uses shortest Bear Lake -> CDA corridor via I-15/I-90 (Philipsburg/Georgetown Lake, 623 mi total), adds the spare nights to Vancouver (8n total, Thu Jul 8 -> Fri Jul 16) to hit the exact Fri Jul 16 First Passage to the West eastbound train (Kamloops sync Fri Jul 16, arrive Banff Sat Jul 17 for 8n), then 2n Glacier, 4n Yellowstone, 1n Grand Teton & straight home Sun Aug 1.",
-      legs: [
-        { to: 'bear_lake', nights: 1, miles: 448, carHrs: 7.0, diff: 2.0, needsDump: false, delayHrs: 0.25, roadNote: "I-25 N -> I-80 W -> UT-30 Bear Lake (Fri Jul 2)" },
-        { to: 'philipsburg_mt', nights: 1, miles: 378, carHrs: 6.1, diff: 2.1, needsDump: false, delayHrs: 0.2, roadNote: "US-89/30 -> I-15 N -> MT-1 Pintler Scenic (Shortest Bear Lake->CDA)" },
-        { to: 'coeur_dalene', nights: 2, miles: 245, carHrs: 4.1, diff: 2.1, needsDump: false, delayHrs: 0.2, roadNote: "MT-1 N -> I-90 W (Missoula/Lookout Pass) -> Lake Coeur d'Alene" },
-        { to: 'leavenworth', nights: 2, miles: 226, carHrs: 4.5, diff: 2.3, needsDump: false, delayHrs: 0.2, roadNote: "I-90 W -> US-2 W across Columbia Plateau to Leavenworth" },
-        { to: 'van_fc', nights: 8, miles: 192, carHrs: 4.3, diff: 2.8, needsDump: false, delayHrs: 0.75, roadNote: "US-2 Stevens Pass -> I-5 N -> Peace Arch Border (8n -> Fri Jul 16 RM Train)" },
-        { to: 'paul_lake', nights: 1, miles: 215, carHrs: 3.6, diff: 2.7, needsDump: false, delayHrs: 0.25, roadNote: "BC-1 -> Coquihalla Hwy 5 -> Kamloops (RM Train Day 1 · Fri Jul 16)" },
-        { to: 'banff_pm', nights: 8, miles: 276, carHrs: 4.8, diff: 3.2, needsDump: false, delayHrs: 0.3, roadNote: "BC-1 E Rogers Pass -> Bow Valley Pkwy (RM Train Day 2 · Sat Jul 17)" },
-        { to: 'glacier_sm', nights: 2, miles: 262, carHrs: 4.6, diff: 2.2, needsDump: true, delayHrs: 0.5, roadNote: "AB-1 E -> AB-201 SW -> AB-2 S -> US-89 (Piegan Border)" },
-        { to: 'yell_mad', nights: 4, miles: 348, carHrs: 5.9, diff: 2.1, needsDump: true, delayHrs: 0.25, roadNote: "US-89 S -> I-15 S -> I-90 E -> US-191 S" },
-        { to: 'teton', nights: 1, miles: 78, carHrs: 2.0, diff: 1.8, needsDump: false, delayHrs: 0.2, roadNote: "US-191/89 S -> Yellowstone South Entrance -> Colter Bay" },
-        { to: 'home', nights: 0, miles: 548, carHrs: 8.9, diff: 2.3, needsDump: true, delayHrs: 0.35, roadNote: "US-287 S (Togwotee Pass / Rawlins) -> I-80 E -> I-25 S Home (Sun Aug 1)" }
+      "id": "S2",
+      "name": "S2 Custom: Shortest Bear Lake->CDA, 8n Van, Fri Jul 16 RM Sync, 8n Banff, Glacier, 4n Yell & Teton",
+      "shortName": "S2 Custom: 8n Van + 8n Banff + Glacier (30n)",
+      "customBudget": true,
+      "expectedNights": 30,
+      "syncType": "Paul Lake PP / Kamloops (Fri Jul 16 RM Train Sync)",
+      "highlights": "Exact Jul 2 -> Aug 1 (30-night) Rocky Mountaineer-synced route! Uses shortest Bear Lake -> CDA corridor via I-15/I-90 (Philipsburg/Georgetown Lake, 623 mi total), adds the spare nights to Vancouver (8n total, Thu Jul 8 -> Fri Jul 16) to hit the exact Fri Jul 16 First Passage to the West eastbound train (Kamloops sync Fri Jul 16, arrive Banff Sat Jul 17 for 8n), then 2n Glacier, 4n Yellowstone, 1n Grand Teton & straight home Sun Aug 1.",
+      "legs": [
+        {
+          "to": "bear_lake",
+          "nights": 1,
+          "miles": 448,
+          "carHrs": 7.0,
+          "diff": 2.0,
+          "needsDump": false,
+          "delayHrs": 0.25,
+          "roadNote": "I-25 N -> I-80 W -> UT-30 Bear Lake (Fri Jul 2)"
+        },
+        {
+          "to": "philipsburg_mt",
+          "nights": 1,
+          "miles": 378,
+          "carHrs": 6.1,
+          "diff": 2.1,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "US-89/30 -> I-15 N -> MT-1 Pintler Scenic (Shortest Bear Lake->CDA)"
+        },
+        {
+          "to": "coeur_dalene",
+          "nights": 2,
+          "miles": 245,
+          "carHrs": 4.1,
+          "diff": 2.1,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "MT-1 N -> I-90 W (Missoula/Lookout Pass) -> Lake Coeur d'Alene"
+        },
+        {
+          "to": "leavenworth",
+          "nights": 2,
+          "miles": 226,
+          "carHrs": 4.5,
+          "diff": 2.3,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "I-90 W -> US-2 W across Columbia Plateau to Leavenworth"
+        },
+        {
+          "to": "van_fc",
+          "nights": 8,
+          "miles": 192,
+          "carHrs": 4.3,
+          "diff": 2.8,
+          "needsDump": false,
+          "delayHrs": 0.75,
+          "roadNote": "US-2 Stevens Pass -> I-5 N -> Peace Arch Border (8n -> Fri Jul 16 RM Train)"
+        },
+        {
+          "to": "paul_lake",
+          "nights": 1,
+          "miles": 215,
+          "carHrs": 3.6,
+          "diff": 2.7,
+          "needsDump": false,
+          "delayHrs": 0.25,
+          "roadNote": "BC-1 -> Coquihalla Hwy 5 -> Kamloops (RM Train Day 1 · Fri Jul 16)"
+        },
+        {
+          "to": "banff_pm",
+          "nights": 8,
+          "miles": 276,
+          "carHrs": 4.8,
+          "diff": 3.2,
+          "needsDump": false,
+          "delayHrs": 0.3,
+          "roadNote": "BC-1 E Rogers Pass -> Bow Valley Pkwy (RM Train Day 2 · Sat Jul 17)"
+        },
+        {
+          "to": "glacier_sm",
+          "nights": 2,
+          "miles": 262,
+          "carHrs": 4.6,
+          "diff": 2.2,
+          "needsDump": true,
+          "delayHrs": 0.5,
+          "roadNote": "AB-1 E -> AB-201 SW -> AB-2 S -> US-89 (Piegan Border)"
+        },
+        {
+          "to": "yell_mad",
+          "nights": 4,
+          "miles": 348,
+          "carHrs": 5.9,
+          "diff": 2.1,
+          "needsDump": true,
+          "delayHrs": 0.25,
+          "roadNote": "US-89 S -> I-15 S -> I-90 E -> US-191 S"
+        },
+        {
+          "to": "teton",
+          "nights": 1,
+          "miles": 78,
+          "carHrs": 2.0,
+          "diff": 1.8,
+          "needsDump": false,
+          "delayHrs": 0.2,
+          "roadNote": "US-191/89 S -> Yellowstone South Entrance -> Colter Bay"
+        },
+        {
+          "to": "home",
+          "nights": 0,
+          "miles": 548,
+          "carHrs": 8.9,
+          "diff": 2.3,
+          "needsDump": true,
+          "delayHrs": 0.35,
+          "roadNote": "US-287 S (Togwotee Pass / Rawlins) -> I-80 E -> I-25 S Home (Sun Aug 1)"
+        }
       ]
     }
   ];
@@ -3037,7 +3223,7 @@
           ...cm,
           corridorKey: sl.key,
           sourceRouteId: r.id,
-          color: Config.ROUTE_COLORS[r.id],
+          color: Config.ROUTE_COLORS[r.id] || '#1f4d3a',
           label,
           startLabel: sl.startLabel,
           endLabel: sl.endLabel,
@@ -3155,8 +3341,8 @@
     coeur_dalene:      { rating: 4.6, note: 'Rave reviews for lakeside bike trails, big-rig ease & Farragut\'s huge forested loops.' },
     craters_moon:      { rating: 4.5, note: 'Unforgettable surreal camping right in volcanic lava flows & dark skies; dry camp.' },
     dinosaur_nm:       { rating: 4.7, note: 'Shaded Green River cottonwoods 10 min from Quarry fossils; tranquil NPS dry camp.' },
-    jasper:            { rating: 4.6, note: 'Renovated Whistlers loops with modern washrooms, mountain views & easy Icefields Parkway access.' },
-    philipsburg_mt:    { rating: 4.6, note: 'Peaceful pine-shaded Georgetown Lake pads with sapphire mining & Philipsburg candy town nearby.' }
+    jasper: {"rating": 4.6, "note": "Renovated Whistlers loops with modern washrooms, mountain views & easy Icefields Parkway access."},
+    philipsburg_mt: {"rating": 4.6, "note": "Peaceful pine-shaded Georgetown Lake pads with sapphire mining & Philipsburg candy town nearby."}
   };
 
   const Data = { STOPS, STOP_MEDIA, CAMPGROUND_MEDIA, CAMPGROUND_REVIEWS, BONUS_CORRIDOR_STOPS, EXTRA_CORRIDOR_ROUTES, BACKUPS, HIGHWAY_VIAS, ROUTES, OFFLINE_ATLAS, getCorridor, getAnyStop, getCorridorOptions };
@@ -3734,7 +3920,7 @@
       routeLayers = {};
 
       for (const ev of evals) {
-        const color = Config.ROUTE_COLORS[ev.id];
+        const color = Config.ROUTE_COLORS[ev.id] || '#1f4d3a';
         const group = L.layerGroup();
         const polylines = [];
         const isHi = !highlightedRoute || highlightedRoute === ev.id;
@@ -3794,7 +3980,7 @@
       const map = mountBase(containerId, basemapKey, onTilesLoaded);
       activeContext = { mode: 'single', routeId: ev.id };
       const sessionId = activeMapSessionId;
-      const color = Config.ROUTE_COLORS[ev.id];
+      const color = Config.ROUTE_COLORS[ev.id] || '#1f4d3a';
       const allPts = [[Config.HOME.lat, Config.HOME.lng]];
       const segs = getRouteCoords(ev);
       const corridorGroup = L.layerGroup().addTo(map);
@@ -4175,7 +4361,7 @@
       let styles = '';
       let folders = '';
       for (const ev of evals) {
-        const col = hexToKmlColor(Config.ROUTE_COLORS[ev.id]);
+        const col = hexToKmlColor(Config.ROUTE_COLORS[ev.id] || '#1f4d3a');
         styles += `<Style id="style_${ev.id}"><LineStyle><color>${col}</color><width>4</width></LineStyle></Style>\n`;
         const allCoords = [];
         for (const leg of ev.legs) {
@@ -4332,8 +4518,8 @@
         boysen:       { txt: 'Thermopolis', dx: 6,  dy: 3,  a: 'start' },
         sinks:        { txt: 'Sinks Cyn',   dx: -6, dy: 6,  a: 'end' },
         devils_tower: { txt: 'Devils Twr',  dx: -5, dy: -6, a: 'end' },
-        jasper:       { txt: 'Jasper NP',   dx: 6,  dy: -4, a: 'start' },
-        philipsburg_mt:{ txt: 'Philipsburg', dx: -6, dy: -4, a: 'end' }
+        jasper: {"txt": "Jasper NP", "dx": 6, "dy": -4, "a": "start"},
+        philipsburg_mt: {"txt": "Philipsburg", "dx": -6, "dy": -4, "a": "end"}
       };
 
       const drawnStopIds = new Set();

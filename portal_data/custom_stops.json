@@ -1,0 +1,130 @@
+{
+  "jasper": {
+    "stop": {
+      "id": "jasper",
+      "name": "Jasper NP / Whistlers CG",
+      "short": "Jasper NP",
+      "state": "AB",
+      "lat": 52.8469,
+      "lng": -118.0815,
+      "category": "Alpine/Lake",
+      "uniqueness": 96,
+      "scenery": 99,
+      "family": 94,
+      "whySpecial": "Icefields Parkway drive, Athabasca Glacier Ice Explorer, Maligne Lake cruise to Spirit Island & Jasper SkyTram.",
+      "cgName": "Whistlers Campground (Parks Canada)",
+      "naturalness": 89,
+      "hookups": "W&E",
+      "electric": true,
+      "bookingEase": 22,
+      "bookingRisk": "Extreme",
+      "bookingWindow": "Late Jan (Parks Canada 8am MT)",
+      "rigNotes": "Newly renovated 30/50A pull-through & full-service loops; 47' combined fits easily. Confirm seasonal loop availability."
+    },
+    "backups": [
+      {
+        "name": "Wapiti Campground (Jasper NP)",
+        "lat": 52.8388,
+        "lng": -118.0748,
+        "naturalness": 90,
+        "hookups": "W&E",
+        "electric": true,
+        "bookingEase": 28,
+        "bookingRisk": "Extreme",
+        "bookingWindow": "Late Jan (Parks Canada 8am MT)",
+        "rigNotes": "Scenic Athabasca River loops with 15/30A power; check wildfire recovery opening status."
+      },
+      {
+        "name": "Pocahontas Campground (Jasper NP)",
+        "lat": 53.1972,
+        "lng": -117.9219,
+        "naturalness": 88,
+        "hookups": "Dry",
+        "electric": false,
+        "bookingEase": 40,
+        "bookingRisk": "High",
+        "bookingWindow": "Late Jan (Parks Canada 8am MT)",
+        "rigNotes": "Quiet east-park gate near Miette Hot Springs; dry camp with 35'+ sites."
+      }
+    ],
+    "review": {
+      "rating": 4.6,
+      "note": "Renovated Whistlers loops with modern washrooms, mountain views & easy Icefields Parkway access."
+    },
+    "media": {
+      "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Spirit_Island%2C_Maligne_Lake%2C_Jasper_NP.jpg/500px-Spirit_Island%2C_Maligne_Lake%2C_Jasper_NP.jpg",
+      "officialUrl": "https://parks.canada.ca/pn-np/ab/jasper",
+      "wikiUrl": "https://en.wikipedia.org/wiki/Jasper_National_Park"
+    },
+    "label": {
+      "txt": "Jasper NP",
+      "dx": 6,
+      "dy": -4,
+      "a": "start"
+    }
+  },
+  "philipsburg_mt": {
+    "stop": {
+      "id": "philipsburg_mt",
+      "name": "Philipsburg / Georgetown Lake",
+      "short": "Philipsburg, MT",
+      "state": "MT",
+      "lat": 46.3324,
+      "lng": -113.2945,
+      "category": "Mega-Geology",
+      "uniqueness": 91,
+      "scenery": 89,
+      "family": 95,
+      "whySpecial": "Shortest Bear Lake -> CDA midpoint via I-15/I-90! Screen real Montana sapphires at Gem Mountain, visit The Sweet Palace candy emporium & camp beside alpine Georgetown Lake.",
+      "cgName": "Piney Campground (Georgetown Lake, USFS)",
+      "naturalness": 88,
+      "hookups": "Dry",
+      "electric": false,
+      "bookingEase": 58,
+      "bookingRisk": "Moderate",
+      "bookingWindow": "6 months rolling (Recreation.gov)",
+      "rigNotes": "Forested lakeside USFS loops 15 min south of Philipsburg; 40'+ paved pads fit 25' Airstream easily."
+    },
+    "backups": [
+      {
+        "name": "Fairmont RV Resort (Hot Springs)",
+        "lat": 46.0422,
+        "lng": -112.8091,
+        "naturalness": 64,
+        "hookups": "Full",
+        "electric": true,
+        "bookingEase": 82,
+        "bookingRisk": "Low",
+        "bookingWindow": "12 months (Direct)",
+        "rigNotes": "Full 50A pull-throughs 35 min SE near I-90 & Fairmont Hot Springs pools."
+      },
+      {
+        "name": "Phillipsburg Bay Campground (USFS)",
+        "lat": 46.2121,
+        "lng": -113.2856,
+        "naturalness": 89,
+        "hookups": "Dry",
+        "electric": false,
+        "bookingEase": 62,
+        "bookingRisk": "Moderate",
+        "bookingWindow": "6 months rolling (Recreation.gov)",
+        "rigNotes": "Quiet timbered shoreline loops on Georgetown Lake; level pads for 25' trailers."
+      }
+    ],
+    "review": {
+      "rating": 4.6,
+      "note": "Peaceful pine-shaded Georgetown Lake pads with sapphire mining & Philipsburg candy town nearby."
+    },
+    "media": {
+      "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Philipsburg_Montana_Main_Street.jpg/500px-Philipsburg_Montana_Main_Street.jpg",
+      "officialUrl": "https://www.recreation.gov/camping/campgrounds/233790",
+      "wikiUrl": "https://en.wikipedia.org/wiki/Philipsburg,_Montana"
+    },
+    "label": {
+      "txt": "Philipsburg",
+      "dx": -6,
+      "dy": -4,
+      "a": "end"
+    }
+  }
+}

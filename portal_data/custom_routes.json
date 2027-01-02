@@ -1,0 +1,258 @@
+[
+  {
+    "id": "S1",
+    "color": "#e07a5f",
+    "startDate": "2027-07-02",
+    "name": "S1 Custom: Bear Lake, CDA, Lv, 5n Van, 8n Banff, 2n Jasper, Glacier, 4n Yell & Teton",
+    "shortName": "S1 Custom: Jasper + Glacier + Teton (29n)",
+    "customBudget": true,
+    "expectedNights": 29,
+    "syncType": "Paul Lake PP / Kamloops (Tue Jul 13 RM Train Sync)",
+    "highlights": "Custom 29-night Rocky Mountaineer-synced route! Shift start 1 day earlier to Fri Jul 2, 2027 so Vancouver -> Kamloops aligns with the Tue Jul 13 eastbound First Passage to the West departure (arriving Banff Wed Jul 14, straight home from Grand Teton Sat Jul 31). Hits Bear Lake (1n), McCall (1n), CDA (2n), Leavenworth (2n), Vancouver (5n), Kamloops Sync (1n), Banff (8n), Jasper (2n), Glacier (2n), Yellowstone (4n) & Grand Teton (1n).",
+    "legs": [
+      {
+        "to": "bear_lake",
+        "nights": 1,
+        "miles": 448,
+        "carHrs": 7.0,
+        "diff": 2.0,
+        "needsDump": false,
+        "delayHrs": 0.25,
+        "roadNote": "I-25 N -> I-80 W -> UT-30 Bear Lake"
+      },
+      {
+        "to": "ponderosa",
+        "nights": 1,
+        "miles": 366,
+        "carHrs": 6.2,
+        "diff": 2.6,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "I-84 W -> ID-55 N Payette River Canyon (Transition)"
+      },
+      {
+        "to": "coeur_dalene",
+        "nights": 2,
+        "miles": 298,
+        "carHrs": 5.8,
+        "diff": 2.5,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "US-95 N Salmon River / White Bird Grade -> CDA"
+      },
+      {
+        "to": "leavenworth",
+        "nights": 2,
+        "miles": 226,
+        "carHrs": 4.5,
+        "diff": 2.3,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "I-90 W -> US-2 W across Columbia Plateau to Leavenworth"
+      },
+      {
+        "to": "van_fc",
+        "nights": 5,
+        "miles": 192,
+        "carHrs": 4.3,
+        "diff": 2.8,
+        "needsDump": false,
+        "delayHrs": 0.75,
+        "roadNote": "US-2 Stevens Pass -> I-5 N -> Peace Arch Border"
+      },
+      {
+        "to": "paul_lake",
+        "nights": 1,
+        "miles": 215,
+        "carHrs": 3.6,
+        "diff": 2.7,
+        "needsDump": false,
+        "delayHrs": 0.25,
+        "roadNote": "BC-1 -> Coquihalla Hwy 5 -> Kamloops (RM Train Day 1 · Tue Jul 13)"
+      },
+      {
+        "to": "banff_pm",
+        "nights": 8,
+        "miles": 276,
+        "carHrs": 4.8,
+        "diff": 3.2,
+        "needsDump": false,
+        "delayHrs": 0.3,
+        "roadNote": "BC-1 E Rogers Pass -> Bow Valley Pkwy (RM Train Day 2 · Wed Jul 14)"
+      },
+      {
+        "to": "jasper",
+        "nights": 2,
+        "miles": 145,
+        "carHrs": 3.3,
+        "diff": 2.7,
+        "needsDump": true,
+        "delayHrs": 0.25,
+        "roadNote": "AB-93 N Icefields Parkway -> Athabasca Glacier -> Jasper"
+      },
+      {
+        "to": "glacier_sm",
+        "nights": 2,
+        "miles": 425,
+        "carHrs": 7.2,
+        "diff": 2.8,
+        "needsDump": false,
+        "delayHrs": 0.55,
+        "roadNote": "AB-93 S -> AB-1 E -> AB-2 S -> US-89 (Piegan Border)"
+      },
+      {
+        "to": "yell_mad",
+        "nights": 4,
+        "miles": 348,
+        "carHrs": 5.9,
+        "diff": 2.1,
+        "needsDump": true,
+        "delayHrs": 0.25,
+        "roadNote": "US-89 S -> I-15 S -> I-90 E -> US-191 S"
+      },
+      {
+        "to": "teton",
+        "nights": 1,
+        "miles": 78,
+        "carHrs": 2.0,
+        "diff": 1.8,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "US-191/89 S -> Yellowstone South Entrance -> Colter Bay"
+      },
+      {
+        "to": "home",
+        "nights": 0,
+        "miles": 548,
+        "carHrs": 8.9,
+        "diff": 2.3,
+        "needsDump": true,
+        "delayHrs": 0.35,
+        "roadNote": "US-287 S (Togwotee Pass / Rawlins) -> I-80 E -> I-25 S Home (Straight Finale)"
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "color": "#0e7490",
+    "startDate": "2027-07-02",
+    "name": "S2 Custom: Shortest Bear Lake->CDA, 8n Van, Fri Jul 16 RM Sync, 8n Banff, Glacier, 4n Yell & Teton",
+    "shortName": "S2 Custom: 8n Van + 8n Banff + Glacier (30n)",
+    "customBudget": true,
+    "expectedNights": 30,
+    "syncType": "Paul Lake PP / Kamloops (Fri Jul 16 RM Train Sync)",
+    "highlights": "Exact Jul 2 -> Aug 1 (30-night) Rocky Mountaineer-synced route! Uses shortest Bear Lake -> CDA corridor via I-15/I-90 (Philipsburg/Georgetown Lake, 623 mi total), adds the spare nights to Vancouver (8n total, Thu Jul 8 -> Fri Jul 16) to hit the exact Fri Jul 16 First Passage to the West eastbound train (Kamloops sync Fri Jul 16, arrive Banff Sat Jul 17 for 8n), then 2n Glacier, 4n Yellowstone, 1n Grand Teton & straight home Sun Aug 1.",
+    "legs": [
+      {
+        "to": "bear_lake",
+        "nights": 1,
+        "miles": 448,
+        "carHrs": 7.0,
+        "diff": 2.0,
+        "needsDump": false,
+        "delayHrs": 0.25,
+        "roadNote": "I-25 N -> I-80 W -> UT-30 Bear Lake (Fri Jul 2)"
+      },
+      {
+        "to": "philipsburg_mt",
+        "nights": 1,
+        "miles": 378,
+        "carHrs": 6.1,
+        "diff": 2.1,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "US-89/30 -> I-15 N -> MT-1 Pintler Scenic (Shortest Bear Lake->CDA)"
+      },
+      {
+        "to": "coeur_dalene",
+        "nights": 2,
+        "miles": 245,
+        "carHrs": 4.1,
+        "diff": 2.1,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "MT-1 N -> I-90 W (Missoula/Lookout Pass) -> Lake Coeur d'Alene"
+      },
+      {
+        "to": "leavenworth",
+        "nights": 2,
+        "miles": 226,
+        "carHrs": 4.5,
+        "diff": 2.3,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "I-90 W -> US-2 W across Columbia Plateau to Leavenworth"
+      },
+      {
+        "to": "van_fc",
+        "nights": 8,
+        "miles": 192,
+        "carHrs": 4.3,
+        "diff": 2.8,
+        "needsDump": false,
+        "delayHrs": 0.75,
+        "roadNote": "US-2 Stevens Pass -> I-5 N -> Peace Arch Border (8n -> Fri Jul 16 RM Train)"
+      },
+      {
+        "to": "paul_lake",
+        "nights": 1,
+        "miles": 215,
+        "carHrs": 3.6,
+        "diff": 2.7,
+        "needsDump": false,
+        "delayHrs": 0.25,
+        "roadNote": "BC-1 -> Coquihalla Hwy 5 -> Kamloops (RM Train Day 1 · Fri Jul 16)"
+      },
+      {
+        "to": "banff_pm",
+        "nights": 8,
+        "miles": 276,
+        "carHrs": 4.8,
+        "diff": 3.2,
+        "needsDump": false,
+        "delayHrs": 0.3,
+        "roadNote": "BC-1 E Rogers Pass -> Bow Valley Pkwy (RM Train Day 2 · Sat Jul 17)"
+      },
+      {
+        "to": "glacier_sm",
+        "nights": 2,
+        "miles": 262,
+        "carHrs": 4.6,
+        "diff": 2.2,
+        "needsDump": true,
+        "delayHrs": 0.5,
+        "roadNote": "AB-1 E -> AB-201 SW -> AB-2 S -> US-89 (Piegan Border)"
+      },
+      {
+        "to": "yell_mad",
+        "nights": 4,
+        "miles": 348,
+        "carHrs": 5.9,
+        "diff": 2.1,
+        "needsDump": true,
+        "delayHrs": 0.25,
+        "roadNote": "US-89 S -> I-15 S -> I-90 E -> US-191 S"
+      },
+      {
+        "to": "teton",
+        "nights": 1,
+        "miles": 78,
+        "carHrs": 2.0,
+        "diff": 1.8,
+        "needsDump": false,
+        "delayHrs": 0.2,
+        "roadNote": "US-191/89 S -> Yellowstone South Entrance -> Colter Bay"
+      },
+      {
+        "to": "home",
+        "nights": 0,
+        "miles": 548,
+        "carHrs": 8.9,
+        "diff": 2.3,
+        "needsDump": true,
+        "delayHrs": 0.35,
+        "roadNote": "US-287 S (Togwotee Pass / Rawlins) -> I-80 E -> I-25 S Home (Sun Aug 1)"
+      }
+    ]
+  }
+]
