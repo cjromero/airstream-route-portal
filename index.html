@@ -2914,10 +2914,10 @@
     {
       id: 'S1',
       name: "S1 Custom: Bear Lake, CDA, Lv, 5n Van, 8n Banff, 2n Jasper, Glacier, 4n Yell & Teton",
-      shortName: "S1 Custom: Jasper + Glacier + Teton (30n)",
+      shortName: "S1 Custom: Jasper + Glacier + Teton (29n)",
       customBudget: true,
       syncType: "Paul Lake PP / Kamloops (Tue Jul 13 RM Train Sync)",
-      highlights: "Custom 30-night Rocky Mountaineer-synced route! Shift start 1 day earlier to Fri Jul 2, 2027 so Vancouver -> Kamloops aligns with the Tue Jul 13 eastbound First Passage to the West departure (arriving Banff Wed Jul 14, home Sun Aug 1). Hits Bear Lake (1n), McCall (1n), CDA (2n), Leavenworth (2n), Vancouver (5n), Kamloops Sync (1n), Banff (8n), Jasper (2n), Glacier (2n), Yellowstone (4n), Grand Teton (1n) & Flaming Gorge (1n).",
+      highlights: "Custom 29-night Rocky Mountaineer-synced route! Shift start 1 day earlier to Fri Jul 2, 2027 so Vancouver -> Kamloops aligns with the Tue Jul 13 eastbound First Passage to the West departure (arriving Banff Wed Jul 14, straight home from Grand Teton Sat Jul 31). Hits Bear Lake (1n), McCall (1n), CDA (2n), Leavenworth (2n), Vancouver (5n), Kamloops Sync (1n), Banff (8n), Jasper (2n), Glacier (2n), Yellowstone (4n) & Grand Teton (1n).",
       legs: [
         { to: 'bear_lake', nights: 1, miles: 448, carHrs: 7.0, diff: 2.0, needsDump: false, delayHrs: 0.25, roadNote: "I-25 N -> I-80 W -> UT-30 Bear Lake" },
         { to: 'ponderosa', nights: 1, miles: 366, carHrs: 6.2, diff: 2.6, needsDump: false, delayHrs: 0.2, roadNote: "I-84 W -> ID-55 N Payette River Canyon (Transition)" },
@@ -2930,8 +2930,7 @@
         { to: 'glacier_sm', nights: 2, miles: 425, carHrs: 7.2, diff: 2.8, needsDump: false, delayHrs: 0.55, roadNote: "AB-93 S -> AB-1 E -> AB-2 S -> US-89 (Piegan Border)" },
         { to: 'yell_mad', nights: 4, miles: 348, carHrs: 5.9, diff: 2.1, needsDump: true, delayHrs: 0.25, roadNote: "US-89 S -> I-15 S -> I-90 E -> US-191 S" },
         { to: 'teton', nights: 1, miles: 78, carHrs: 2.0, diff: 1.8, needsDump: false, delayHrs: 0.2, roadNote: "US-191/89 S -> Yellowstone South Entrance -> Colter Bay" },
-        { to: 'flaming_gorge', nights: 1, miles: 255, carHrs: 4.5, diff: 2.2, needsDump: true, delayHrs: 0.15, roadNote: "US-191 S -> Pinedale -> Rock Springs -> Flaming Gorge" },
-        { to: 'home', nights: 0, miles: 355, carHrs: 5.7, diff: 2.1, needsDump: false, delayHrs: 0.2, roadNote: "US-191 / US-40 E -> I-70 E -> I-25 S Home" }
+        { to: 'home', nights: 0, miles: 548, carHrs: 8.9, diff: 2.3, needsDump: true, delayHrs: 0.35, roadNote: "US-287 S (Togwotee Pass / Rawlins) -> I-80 E -> I-25 S Home (Straight Finale)" }
       ]
     }
   ];
@@ -6169,7 +6168,7 @@
         const errs = [];
         for (const ev of EVALS) {
           if (ev.route && ev.route.customBudget) {
-            if (ev.totalNights !== 30) errs.push(`${ev.id} nights=${ev.totalNights}`);
+            if (ev.totalNights !== 29) errs.push(`${ev.id} nights=${ev.totalNights}`);
             continue;
           }
           if (ev.totalNights !== 29) errs.push(`${ev.id} nights=${ev.totalNights}`);
