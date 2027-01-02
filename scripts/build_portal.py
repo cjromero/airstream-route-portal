@@ -201,10 +201,10 @@ def build_portal(verify=False):
         for k, pts in custom_corridors.items()
     )
 
-    # 5. Routes (strip optional build-only metadata like color/startDate if desired, or keep clean)
+    # 5. Routes (strip build-only color key; preserve startDate for booking-date overview)
     routes_js_parts = []
     for r in custom_routes:
-        r_obj = {k: v for k, v in r.items() if k not in ('color', 'startDate')}
+        r_obj = {k: v for k, v in r.items() if k != 'color'}
         routes_js_parts.append(",\n    " + json.dumps(r_obj, indent=2, ensure_ascii=False).replace('\n', '\n    '))
     routes_js = ''.join(routes_js_parts)
 

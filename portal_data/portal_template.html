@@ -4912,6 +4912,89 @@
         </a>`;
       }).join('');
 
+      // Short Chronological Booking Dates Overview for Recommended Campgrounds
+      const baseStartStr = (ev.route && ev.route.startDate) ? ev.route.startDate : '2027-07-03';
+      const parseLocalDate = (ymd) => {
+        const [y, m, d] = ymd.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      };
+      const addDays = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+      const subMonths = (dt, m) => new Date(dt.getFullYear(), dt.getMonth() - m, dt.getDate());
+      const fmtShortDt = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const fmtMedDt = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const todayLocal = new Date();
+      const todayMid = new Date(todayLocal.getFullYear(), todayLocal.getMonth(), todayLocal.getDate());
+
+      const calcBookWindow = (checkInDt, winStr) => {
+        const w = String(winStr || '');
+        if (/jan/i.test(w)) {
+          const d = new Date(checkInDt.getFullYear(), 0, 20);
+          return { date: d, label: 'Late Jan ' + checkInDt.getFullYear(), isWalkup: false };
+        }
+        if (/nov\s*lottery/i.test(w)) {
+          const d = new Date(checkInDt.getFullYear() - 1, 10, 1);
+          return { date: d, label: 'Nov ' + (checkInDt.getFullYear() - 1), isWalkup: false };
+        }
+        const dayM = w.match(/(\d+)\s*days?/i);
+        if (dayM) {
+          const d = addDays(checkInDt, -parseInt(dayM[1], 10));
+          return { date: d, label: fmtMedDt(d), isWalkup: false };
+        }
+        const moRange = w.match(/(\d+)\s*[–-]\s*(\d+)\s*months?/i);
+        if (moRange) {
+          const d = subMonths(checkInDt, parseInt(moRange[2], 10));
+          return { date: d, label: fmtMedDt(d), isWalkup: false };
+        }
+        const moM = w.match(/(\d+)\+?\s*months?/i);
+        if (moM) {
+          const d = subMonths(checkInDt, parseInt(moM[1], 10));
+          return { date: d, label: fmtMedDt(d), isWalkup: false };
+        }
+        return { date: checkInDt, label: 'Walk-up / First-Come', isWalkup: true };
+      };
+
+      let curDt = parseLocalDate(baseStartStr);
+      const bookingRowsData = [];
+      ev.legs.filter(l => l.nights > 0).forEach((leg, idx) => {
+        const st = Data.getAnyStop(leg.to);
+        const checkIn = curDt;
+        const checkOut = addDays(curDt, leg.nights);
+        curDt = checkOut;
+        const info = calcBookWindow(checkIn, st.bookingWindow);
+        const daysAway = Math.round((info.date - todayMid) / 86400000);
+        const isOpen = !info.isWalkup && daysAway <= 0;
+        bookingRowsData.push({
+          stopNum: idx + 1,
+          st,
+          nights: leg.nights,
+          checkIn,
+          checkOut,
+          bookDate: info.date,
+          bookLabel: info.label,
+          isWalkup: info.isWalkup,
+          isOpen,
+          daysAway
+        });
+      });
+      const sortedBookingRows = [...bookingRowsData].sort((a, b) => a.bookDate - b.bookDate);
+      const openNowCount = sortedBookingRows.filter(r => r.isOpen).length;
+      const bookingRowsHtml = sortedBookingRows.map(r => {
+        const statusBadge = r.isWalkup
+          ? `<span class="badge badge-slate">Walk-up</span>`
+          : (r.isOpen
+              ? `<span class="badge" style="background:#15803d;color:#fff;">OPEN NOW</span>`
+              : (r.daysAway <= 30
+                  ? `<span class="badge badge-yel">In ${r.daysAway}d</span>`
+                  : `<span class="badge badge-slate">In ${r.daysAway}d</span>`));
+        return `<tr>
+          <td><strong>${esc(r.bookLabel)}</strong> ${statusBadge}</td>
+          <td><strong>#${r.stopNum} ${esc(r.st.short)}</strong> <span class="muted small">(${fmtShortDt(r.checkIn)}–${fmtShortDt(r.checkOut)}, ${r.nights}n)</span></td>
+          <td><strong>${esc(r.st.cgName)}</strong></td>
+          <td class="small muted">${esc(r.st.bookingWindow)}</td>
+          <td>${riskBadge(r.st.bookingRisk)}</td>
+        </tr>`;
+      }).join('');
+
       // All-Stop Activity Spotlight (includes anchors & 1n Train Sync in route order, with verified Wikipedia Photos & Links!)
       const allSpotlightStops = ev.legs
         .filter(l => l.nights > 0 && l.to !== 'home')
@@ -5068,6 +5151,30 @@
           <div class="small mt-8">
             <strong>Day 1:</strong> ${esc(Data.getAnyStop(syncDay1.from).short)} &rarr; ${esc(syncStop.short)} (${syncDay1.miles} mi &bull; ${syncDay1.h2h.totalH2H}h H2H) while train riders travel Vancouver &rarr; Kamloops.<br>
             <strong>Day 2:</strong> ${esc(syncStop.short)} &rarr; ${esc(Data.getAnyStop(syncDay2.to).short)} (${syncDay2.miles} mi &bull; ${syncDay2.h2h.totalH2H}h H2H), arriving in Banff afternoon ahead of the evening train arrival!
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">&#128197; Recommended Campground Booking Dates (Quick Overview)</h2>
+              <div class="card-subtitle">Sorted chronologically for a <strong>${fmtMedDt(parseLocalDate(baseStartStr))}</strong> departure &rarr; <strong>${fmtMedDt(curDt)}</strong> return &bull; <strong>${openNowCount} of ${sortedBookingRows.length}</strong> open now</div>
+            </div>
+            <span class="badge badge-train">${ev.totalNights} Nights</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Book Date</th>
+                  <th>Stop &amp; Stay</th>
+                  <th>Recommended Campground</th>
+                  <th>Booking Window</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody>${bookingRowsHtml}</tbody>
+            </table>
           </div>
         </div>
 
